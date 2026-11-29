@@ -67,5 +67,26 @@
         }
       ]
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      480,
+      768,
+      1080
+    ],
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "hostaway-platform.s3.us-west-2.amazonaws.com",
+        "pathname": "^/listing/.*$"
+      }
+    ],
+    "minimumCacheTTL": 2678400,
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ]
+  }
 }
