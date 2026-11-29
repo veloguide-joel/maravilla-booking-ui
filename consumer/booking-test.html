@@ -421,6 +421,7 @@
     }
     .mv-right{ display:flex; gap:8px; }
 
+    .mv-card.is-checking-out{ opacity:.45; transition: opacity .2s ease; }
     .mv-grid{
         display:grid;
         grid-template-columns: repeat(3, 1fr);
@@ -1885,7 +1886,7 @@
     /** P4-6: apply one parsed quote result to its card (called for every card together, once the whole search is back). */
     function applyQuoteToCard(card, result) {
         const subtitle = card.querySelector(".mv-card__meta span:last-child");
-        card.classList.remove("is-unconfirmed");
+        card.classList.remove("is-unconfirmed", "is-checking-out");
         if (result.state === "quoted") {
             card.style.display = "";
             const d = result.direct && result.direct.status === "estimated" ? result.direct : null;
@@ -1910,11 +1911,13 @@
         }
     }
 
-    const SEARCH_QUOTE_CONCURRENCY = 4; // P4-6: a few quotes at a time; one at a time made a 28-listing search crawl
-    /** Search bar: one quote per visible Hostaway card for the search dates/guests. Quotes run a few at a time; the cards
-     *  change together at the end, so the guest sees one "Checking…" state and then the result (not cards vanishing one by one). */
+    const SEARCH_QUOTE_CONCURRENCY = 6; // P4-6: a few quotes at a time; one at a time made a 28-listing search crawl
+    /** Search bar: one quote per visible Hostaway card for the search dates/guests. Quotes run a few at a time.
+     *  PERF3: each card shows its own answer as soon as it arrives (a price, or dimmed "Not available"); unavailable cards are
+     *  only REMOVED together at the end, so nothing jumps around while the guest is reading. */
     async function quoteHostawayCards(cards, checkIn, checkOut, guests, seq) {
         const results = new Map(); // id -> parsed result
+        const cardById = new Map(cards.map((c) => [Number(c.dataset.apartmentId), c]));
         let next = 0, done = 0, superseded = false;
         async function worker() {
             while (next < cards.length && !superseded) {
@@ -1924,6 +1927,14 @@
                 catch (_) { result = { state: "unconfirmed" }; }
                 if (seq !== searchSeq) { superseded = true; return; }
                 results.set(id, result);
+                const card = cardById.get(id);
+                if (card) {
+                    if (result.state === "unavailable") {
+                        card.classList.add("is-checking-out");
+                        const sub = card.querySelector(".mv-card__meta span:last-child");
+                        if (sub) { sub.classList.remove("mv-card__direct"); sub.textContent = "Not available for these dates"; }
+                    } else applyQuoteToCard(card, result);
+                }
                 done++;
                 $availabilityStatus.textContent = `Checking availability… ${done} of ${cards.length}`;
             }
@@ -2565,7 +2576,7 @@
             if (!checkIn || !checkOut) {
                 $availabilityStatus.textContent = "Select check-in and check-out dates.";
             } else {
-                hostawayCards.forEach((card) => { card.style.display = ""; card.classList.remove("is-unconfirmed"); const s = card.querySelector(".mv-card__meta span:last-child"); if (s) { s.classList.remove("mv-card__direct"); s.textContent = "Checking…"; } });
+                hostawayCards.forEach((card) => { card.style.display = ""; card.classList.remove("is-unconfirmed", "is-checking-out"); const s = card.querySelector(".mv-card__meta span:last-child"); if (s) { s.classList.remove("mv-card__direct"); s.textContent = "Checking…"; } });
                 $availabilityStatus.textContent = "Checking availability…";
                 const hostawayResults = await quoteHostawayCards(hostawayCards, checkIn, checkOut, currentGuests(), seq);
                 if (hostawayResults === null) { // superseded by a newer search/change: leave the (already cleared) UI alone
