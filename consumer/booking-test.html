@@ -2028,7 +2028,8 @@
         }
         showInventoryMessage(UI_TEXT.loading);
         try {
-            const response = await fetch(`${API_BASE}/api/booking/listings`, { method: "GET" });
+            // PERF1: ?cdn=1 lets the CDN answer from its ready copy; cache: "no-store" keeps the browser from storing one.
+            const response = await fetch(`${API_BASE}/api/booking/listings?cdn=1`, { method: "GET", cache: "no-store" });
             if (!response.ok) throw new Error(`listings ${response.status}`);
             const data = await response.json();
             if (!data || data.ok !== true || !Array.isArray(data.listings)) throw new Error("listings payload");
@@ -2370,12 +2371,24 @@
         // Standalone cards, one flat grid. The former Smoobu parent/child grouping
         // (which hid any property outside "Casa Victoria"/"Vista Victoria") is gone.
         // Card markup and classes are unchanged; values are escaped.
-        const cardMarkup = (p) => {
+        // PERF2: card photos are served card-sized through the site's image resizer and only the first row loads immediately; the
+        // rest load as they scroll into view. If the resizer cannot serve a photo, the card falls back to the original.
+        const CARD_IMG_HOST = "hostaway-platform.s3.us-west-2.amazonaws.com";
+        const CARD_IMG_WIDTHS = [480, 768, 1080];
+        const resizerOn = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+        const cardImgAttrs = (url) => {
+            let host = ""; try { host = new URL(url).host; } catch { host = ""; }
+            if (!resizerOn || host !== CARD_IMG_HOST) return `src="${esc(url)}"`;
+            const at = (w) => `/_vercel/image?url=${encodeURIComponent(url)}&w=${w}&q=75`;
+            return `src="${esc(at(768))}" srcset="${CARD_IMG_WIDTHS.map((w) => `${esc(at(w))} ${w}w`).join(", ")}" `
+                + `sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" data-orig="${esc(url)}"`;
+        };
+        const cardMarkup = (p, index) => {
             const pid = getPropertyId(p);
             const saved = favs.has(pid);
             const image = p.img
-                ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="eager"
-                         onerror="this.onerror=null;this.style.opacity=0.7;this.style.filter='grayscale(1)';">`
+                ? `<img ${cardImgAttrs(p.img)} alt="${esc(p.name)}" loading="${index < 3 ? "eager" : "lazy"}" decoding="async"${index < 3 ? ' fetchpriority="high"' : ""}
+                         onerror="if(this.dataset.orig){const o=this.dataset.orig;delete this.dataset.orig;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src=o;return;}this.onerror=null;this.style.opacity=0.7;this.style.filter='grayscale(1)';">`
                 : `<div class="mv-card__noimg" role="img" aria-label="No photo available"></div>`;
             const subtitle = "Select dates to see price &amp; availability";
             // UX7a: photo and title are real links to the dedicated property page (new tab / copy link work natively).
