@@ -35,13 +35,38 @@
             <p class="mv-team__role">Host · Airbnb Superhost</p>
             <p>13 years living in our sweet, magical town: Bucerías, Nayarit. Semi-retired and love to travel whenever we can!</p>
             <h2>Joel</h2>
-            <p class="mv-team__role">Co-host</p>
+            <p class="mv-team__role">Co-host · a.k.a. the Accidental Retiree</p>
             <p>Joel works alongside Jillian on the homes and on MiCasaDirect.</p>
         </div>
     </div>
+    <!-- Owner 2026-11-30: Joel's video. Nothing loads from YouTube until the guest presses play. -->
+    <figure class="mv-video">
+        <button class="mv-video__play" type="button" data-video="aRB6_-LCLTo" aria-label="Play video: meet Joel, the Accidental Retiree">
+            <img src="https://i.ytimg.com/vi/aRB6_-LCLTo/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <span class="mv-video__icon" aria-hidden="true"></span>
+        </button>
+        <figcaption>Meet Joel, the Accidental Retiree. <a href="https://youtu.be/aRB6_-LCLTo" target="_blank" rel="noopener">Watch on YouTube</a></figcaption>
+    </figure>
     <p class="mv-doc__note">Superhost status is from Jillian's host profile on Airbnb, as of November 2026.</p>
     <p>Have a question before you book? <a href="/contact">Get in touch</a>. We usually reply within the hour.</p>
     <p class="mv-foot">MiCasaDirect · Bucerías, Nayarit, Mexico · <a href="/contact">Contact us</a> · <a href="/">See available stays</a></p>
 </main>
+<script>
+    // Click-to-play: swap the still for the player only when asked (privacy-enhanced YouTube domain).
+    document.querySelectorAll(".mv-video__play").forEach(function (b) {
+        b.addEventListener("click", function () {
+            var id = b.getAttribute("data-video");
+            if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+            var f = document.createElement("iframe");
+            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+            f.title = "Meet Joel, the Accidental Retiree";
+            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.allowFullscreen = true;
+            f.className = "mv-video__frame";
+            b.replaceWith(f);
+            f.focus();
+        });
+    });
+</script>
 </body>
 </html>
