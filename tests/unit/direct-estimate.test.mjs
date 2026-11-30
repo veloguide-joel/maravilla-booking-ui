@@ -29,3 +29,23 @@ test("the quote parser attaches direct only on quoted results", () => {
   const unav = parseQuoteResponse({ ...q, available: false, decision: "unavailable", reasons: [{ code: "NIGHT_UNAVAILABLE", message: "x" }] }, req);
   assert.equal(unav.state, "unavailable"); assert.equal("direct" in unav, false);
 });
+
+// V2 (2026-11-30): the saving is measured against the listing-channel price the server names.
+const quoteV2 = { currency: "USD", total: 550 };
+const okV2 = { estimate: true, status: "estimated", currency: "USD", standardTotal: 650, eligibleAccommodation: 600, discount: 90, estimatedTotal: 560,
+  policyVersion: "direct-v2", rateBps: 1500, note: "n", referenceChannel: "airbnb", markupBps: 2000, fees: 50 };
+
+test("V2: a channel-referenced estimate is accepted and carries what the page shows", () => {
+  assert.deepEqual(parseDirectEstimate(okV2, quoteV2), { status: "estimated", currency: "USD", standardTotal: 650, discount: 90, estimatedTotal: 560,
+    policyVersion: "direct-v2", rateBps: 1500, reference: "airbnb", fees: 50, accommodation: 600, directAccommodation: 510 });
+});
+
+test("V2: figures that do not describe this quote, or an unknown channel, show the standard price only", () => {
+  for (const bad of [
+    { ...okV2, referenceChannel: "vrbo" }, { ...okV2, markupBps: 0 }, { ...okV2, markupBps: "2000" }, { ...okV2, fees: undefined },
+    { ...okV2, fees: 40 },                                              // fees must equal standard - accommodation
+    { ...okV2, standardTotal: 660, eligibleAccommodation: 610, estimatedTotal: 570 },   // markup does not match 20% of this quote
+    { ...okV2, estimatedTotal: 561 }, { ...okV2, discount: 0, estimatedTotal: 650 }
+  ]) assert.equal(parseDirectEstimate(bad, quoteV2), null);
+  assert.equal(parseDirectEstimate(okV2, { currency: "USD", total: 560 }), null);
+});

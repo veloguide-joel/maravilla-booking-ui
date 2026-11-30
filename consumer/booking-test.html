@@ -1786,13 +1786,28 @@
         if (typeof d.policyVersion !== "string" || !d.policyVersion) return null;
         if (!Number.isInteger(d.rateBps) || d.rateBps < 0 || d.rateBps > 5000) return null;
         const std = toCents(d.standardTotal), elig = toCents(d.eligibleAccommodation), disc = toCents(d.discount), est = toCents(d.estimatedTotal);
-        if (std !== toCents(quote.total)) return null;                       // must describe THIS standard quote
+        // V2: when the server names a reference channel, "standard" is that channel's price for the same stay
+        // (the quote plus the channel markup on accommodation) and the saving is measured against it.
+        const ref = d.referenceChannel === "airbnb" ? "airbnb" : null;
+        if (d.referenceChannel !== undefined && !ref) return null;
+        if (ref) {
+            if (!Number.isInteger(d.markupBps) || d.markupBps < 1 || d.markupBps > 10000 || !isMoney(d.fees)) return null;
+            const fees = toCents(d.fees), pms = toCents(quote.total);
+            if (fees !== std - elig) return null;
+            const pmsElig = pms - fees;                                      // accommodation in the quote itself
+            if (pmsElig < 0 || std - pms !== Math.floor((pmsElig * d.markupBps + 5000) / 10000)) return null;   // must describe THIS quote
+        } else if (std !== toCents(quote.total)) return null;                // must describe THIS standard quote
         if (!(disc <= elig && elig <= std)) return null;
         if (est !== std - disc) return null;                                // consistency check only, never a recalculation
         if (disc === 0) return null;                                        // nothing to show as a saving
-        return { status: "estimated", currency: d.currency, standardTotal: d.standardTotal, discount: d.discount, estimatedTotal: d.estimatedTotal, policyVersion: d.policyVersion, rateBps: d.rateBps };
+        const out = { status: "estimated", currency: d.currency, standardTotal: d.standardTotal, discount: d.discount, estimatedTotal: d.estimatedTotal, policyVersion: d.policyVersion, rateBps: d.rateBps };
+        if (ref) { out.reference = ref; out.fees = d.fees; out.accommodation = d.eligibleAccommodation; out.directAccommodation = (elig - disc) / 100; }
+        return out;
     }
     const directPctLabel = (bps) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(bps / 100)}%`;
+    // V2 wording: what the crossed-out figure is, and the direct nightly rate WITHOUT fees mixed in.
+    const stdLabel = (d) => (d.reference === "airbnb" ? "Airbnb price" : "Standard price");
+    const directNightly = (d, nights) => (d.reference && nights > 0 ? Math.round((d.directAccommodation / nights) * 100) / 100 : null);
 
     async function fetchQuote(req) {
         if (!API_BASE) return UNCONFIRMED("NO_BACKEND");
@@ -1856,9 +1871,14 @@
                 const head = line(`${fmtMoney(d.estimatedTotal, d.currency)}`, "mv-quote__direct");
                 head.setAttribute("aria-label", `Estimated direct total ${fmtMoney(d.estimatedTotal, d.currency)}`);
                 const sub = document.createElement("span"); sub.className = "mv-quote__directlabel"; sub.textContent = " estimated direct total"; head.appendChild(sub);
-                line(`Standard price: ${fmtMoney(d.standardTotal, d.currency)} · ${fmtMoney(r.nightlyAverage, r.currency)}/night · ${stay}`, "mv-quote__line mv-quote__std");
-                r.breakdown.forEach((b) => line(`${b.label}: ${fmtMoney(b.total, r.currency)}`, "mv-quote__line mv-quote__sub"));
-                line(`Estimated Book Direct savings (${directPctLabel(d.rateBps)}): −${fmtMoney(d.discount, d.currency)}`, "mv-quote__line mv-quote__save");
+                if (d.reference) {
+                    line(`${stdLabel(d)}: ${fmtMoney(d.standardTotal, d.currency)} · ${fmtMoney(directNightly(d, r.nights), d.currency)}/night direct · ${stay}`, "mv-quote__line mv-quote__std");
+                    if (d.fees > 0) line(`Includes fees: ${fmtMoney(d.fees, d.currency)} (same on both)`, "mv-quote__line mv-quote__sub");
+                } else {
+                    line(`Standard price: ${fmtMoney(d.standardTotal, d.currency)} · ${fmtMoney(r.nightlyAverage, r.currency)}/night · ${stay}`, "mv-quote__line mv-quote__std");
+                    r.breakdown.forEach((b) => line(`${b.label}: ${fmtMoney(b.total, r.currency)}`, "mv-quote__line mv-quote__sub"));
+                }
+                line(`Estimated Book Direct savings (${directPctLabel(d.rateBps)}${d.reference ? " off the Airbnb price" : ""}): −${fmtMoney(d.discount, d.currency)}`, "mv-quote__line mv-quote__save");
                 line(`Estimated direct total: ${fmtMoney(d.estimatedTotal, d.currency)}`, "mv-quote__line mv-quote__esttotal");
                 line(DIRECT_NOTE, "mv-quote__note mv-quote__directnote");
             } else {
@@ -1893,7 +1913,7 @@
                 subtitle.textContent = "";
                 subtitle.classList.add("mv-card__direct");
                 const main = document.createElement("strong"); main.className = "mv-card__directprice"; main.textContent = `${fmtMoney(d.estimatedTotal, d.currency)} est. direct total`;
-                const save = document.createElement("span"); save.className = "mv-card__directsave"; save.textContent = `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · standard ${fmtMoney(d.standardTotal, d.currency)}`;
+                const save = document.createElement("span"); save.className = "mv-card__directsave"; save.textContent = `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · ${d.reference ? "Airbnb price" : "standard"} ${fmtMoney(d.standardTotal, d.currency)}`;
                 subtitle.append(main, save);
             } else if (subtitle) {
                 subtitle.classList.remove("mv-card__direct");
@@ -3495,11 +3515,11 @@
             live.innerHTML = ""; statusBox.innerHTML = ""; extra.innerHTML = ""; card.dataset.state = d ? "direct" : "quoted";
             const top = el("div", "mv-panel__top");
             if (d) {
-                const std = el("div", "mv-panel__was", fmtMoney(d.standardTotal, d.currency)); std.setAttribute("aria-label", `Standard price ${fmtMoney(d.standardTotal, d.currency)}`);
+                const std = el("div", "mv-panel__was", fmtMoney(d.standardTotal, d.currency)); std.setAttribute("aria-label", `${stdLabel(d)} ${fmtMoney(d.standardTotal, d.currency)}`);
                 const price = el("div", "mv-panel__price", fmtMoney(d.estimatedTotal, d.currency)); price.id = "mvPanelPrice";
-                const badge = el("span", "mv-panel__badge", `Save ${directPctLabel(d.rateBps)}`);
+                const badge = el("span", "mv-panel__badge", d.reference ? `Save ${directPctLabel(d.rateBps)} vs Airbnb` : `Save ${directPctLabel(d.rateBps)}`);
                 top.append(std, price, badge);
-                live.append(top, el("div", "mv-panel__sub", `Estimated direct total · ${nights}`));
+                live.append(top, el("div", "mv-panel__sub", d.reference ? `Estimated direct total · ${nights} · ${fmtMoney(directNightly(d, r.nights), d.currency)}/night` : `Estimated direct total · ${nights}`));
             } else {
                 const price = el("div", "mv-panel__price", fmtMoney(r.total, r.currency)); price.id = "mvPanelPrice";
                 top.appendChild(price);
@@ -3509,8 +3529,14 @@
             // Breakdown (server lines), then the D4 figures exactly as the server sent them.
             const rows = el("dl", "mv-panel__rows"); rows.id = "mvPanelRows";
             const row = (k, val, cls) => { const w = el("div", `mv-panel__row ${cls || ""}`.trim()); w.append(el("dt", "", k), el("dd", "", val)); rows.appendChild(w); };
-            if (r.breakdown.length > 1) r.breakdown.forEach((b) => row(b.label, b.total < 0 ? `−${fmtMoney(-b.total, r.currency)}` : fmtMoney(b.total, r.currency), "mv-panel__row--line"));
-            if (d) {
+            if (!(d && d.reference) && r.breakdown.length > 1) r.breakdown.forEach((b) => row(b.label, b.total < 0 ? `−${fmtMoney(-b.total, r.currency)}` : fmtMoney(b.total, r.currency), "mv-panel__row--line"));
+            if (d && d.reference) {
+                // V2: the channel price for the same stay, the saving against it, and fees that are the same either way.
+                row(`Airbnb price · ${nights}`, fmtMoney(d.accommodation, d.currency), "mv-panel__row--line");
+                row(`Book Direct savings (${directPctLabel(d.rateBps)})`, `−${fmtMoney(d.discount, d.currency)}`, "mv-panel__row--save");
+                if (d.fees > 0) row("Cleaning and other fees", fmtMoney(d.fees, d.currency), "mv-panel__row--line");
+                row("Estimated direct total", fmtMoney(d.estimatedTotal, d.currency), "mv-panel__row--total");
+            } else if (d) {
                 row("Standard total", fmtMoney(d.standardTotal, d.currency), "mv-panel__row--std");
                 row(`Book Direct savings (${directPctLabel(d.rateBps)})`, `−${fmtMoney(d.discount, d.currency)}`, "mv-panel__row--save");
                 row("Estimated direct total", fmtMoney(d.estimatedTotal, d.currency), "mv-panel__row--total");
