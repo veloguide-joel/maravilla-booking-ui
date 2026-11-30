@@ -40,10 +40,10 @@
         </div>
     </div>
     <!-- Owner 2026-11-30: Joel's video. Nothing loads from YouTube until the guest presses play. -->
-    <figure class="mv-video">
-        <button class="mv-video__play" type="button" data-video="aRB6_-LCLTo" aria-label="Play video: meet Joel, the Accidental Retiree">
-            <img src="https://i.ytimg.com/vi/aRB6_-LCLTo/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <span class="mv-video__icon" aria-hidden="true"></span>
+    <figure class="mv-tvid">
+        <button class="mv-tvid__play" type="button" data-video="aRB6_-LCLTo" aria-label="Play video: meet Joel, the Accidental Retiree">
+            <img src="https://i.ytimg.com/vi/aRB6_-LCLTo/hqdefault.jpg" width="480" height="360" alt="" referrerpolicy="no-referrer">
+            <span class="mv-tvid__icon" aria-hidden="true"></span>
         </button>
         <figcaption>Meet Joel, the Accidental Retiree. <a href="https://youtu.be/aRB6_-LCLTo" target="_blank" rel="noopener">Watch on YouTube</a></figcaption>
     </figure>
@@ -53,7 +53,7 @@
 </main>
 <script>
     // Click-to-play: swap the still for the player only when asked (privacy-enhanced YouTube domain).
-    document.querySelectorAll(".mv-video__play").forEach(function (b) {
+    document.querySelectorAll(".mv-tvid__play").forEach(function (b) {
         b.addEventListener("click", function () {
             var id = b.getAttribute("data-video");
             if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
@@ -62,7 +62,7 @@
             f.title = "Meet Joel, the Accidental Retiree";
             f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
             f.allowFullscreen = true;
-            f.className = "mv-video__frame";
+            f.className = "mv-tvid__frame";
             b.replaceWith(f);
             f.focus();
         });
