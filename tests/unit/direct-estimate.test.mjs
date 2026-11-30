@@ -37,7 +37,7 @@ const okV2 = { estimate: true, status: "estimated", currency: "USD", standardTot
 
 test("V2: a channel-referenced estimate is accepted and carries what the page shows", () => {
   assert.deepEqual(parseDirectEstimate(okV2, quoteV2), { status: "estimated", currency: "USD", standardTotal: 650, discount: 90, estimatedTotal: 560,
-    policyVersion: "direct-v2", rateBps: 1500, reference: "airbnb", fees: 50, accommodation: 600, directAccommodation: 510 });
+    policyVersion: "direct-v2", rateBps: 1500, reference: "airbnb", fees: 50, feesInDiscount: 0, accommodation: 600, directAccommodation: 510, stayOnly: 600 });
 });
 
 test("V2: figures that do not describe this quote, or an unknown channel, show the standard price only", () => {
@@ -48,4 +48,15 @@ test("V2: figures that do not describe this quote, or an unknown channel, show t
     { ...okV2, estimatedTotal: 561 }, { ...okV2, discount: 0, estimatedTotal: 650 }
   ]) assert.equal(parseDirectEstimate(bad, quoteV2), null);
   assert.equal(parseDirectEstimate(okV2, { currency: "USD", total: 560 }), null);
+});
+
+// V3: the discount covers the cleaning fee too, so one channel total and one direct total differ by exactly the rate.
+const quoteV3 = { currency: "USD", total: 555 };
+const okV3 = { ...okV2, standardTotal: 655, eligibleAccommodation: 655, discount: 98.25, estimatedTotal: 556.75, fees: 0, feesInDiscount: 55 };
+
+test("V3: a fee-inclusive estimate is accepted; the markup is checked against the nights alone", () => {
+  assert.deepEqual(parseDirectEstimate(okV3, quoteV3), { status: "estimated", currency: "USD", standardTotal: 655, discount: 98.25, estimatedTotal: 556.75,
+    policyVersion: "direct-v2", rateBps: 1500, reference: "airbnb", fees: 0, feesInDiscount: 55, accommodation: 655, directAccommodation: 556.75, stayOnly: 600 });
+  for (const bad of [{ ...okV3, feesInDiscount: 50 }, { ...okV3, feesInDiscount: "55" }, { ...okV3, feesInDiscount: 700 }])
+    assert.equal(parseDirectEstimate(bad, quoteV3), null);
 });
