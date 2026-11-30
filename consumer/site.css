@@ -45,14 +45,14 @@ body.mv-page{ margin:0; background:#fff; color:#1b1b1b; font-family: "Montserrat
 .mv-team img{ width:120px; height:120px; border-radius:50%; object-fit:cover; display:block; }
 .mv-team h2{ margin:0 0 2px; color:#1b1b1b; } .mv-team__role{ color:#555; font-size:.92rem; margin:0 0 8px; }
 .mv-foot{ border-top:1px solid #eee; margin-top:36px; padding-top:16px; font-size:.88rem; color:#666; }
-.mv-video{ margin:6px 0 20px; max-width:640px; }
-.mv-video__play, .mv-video__frame{ display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:18px; overflow:hidden; background:#111; padding:0; }
-.mv-video__play{ position:relative; cursor:pointer; }
-.mv-video__play img{ width:100%; height:100%; object-fit:cover; display:block; opacity:.92; transition:opacity .2s ease, transform .3s ease; }
-.mv-video__play:hover img, .mv-video__play:focus-visible img{ opacity:1; transform:scale(1.02); }
-.mv-video__icon{ position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:rgba(169,84,45,.94); box-shadow:0 6px 22px rgba(0,0,0,.35); }
-.mv-video__icon::after{ content:""; position:absolute; left:29px; top:22px; border-style:solid; border-width:14px 0 14px 22px; border-color:transparent transparent transparent #fff; }
-.mv-video figcaption{ margin-top:8px; color:#555; font-size:.95rem; }
+.mv-tvid{ margin:6px 0 20px; max-width:640px; }
+.mv-tvid__play, .mv-tvid__frame{ display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:18px; overflow:hidden; background:#111; padding:0; }
+.mv-tvid__play{ position:relative; cursor:pointer; }
+.mv-tvid__play img{ width:100%; height:100%; object-fit:cover; display:block; transition:opacity .2s ease, transform .3s ease; }
+.mv-tvid__play:hover img, .mv-tvid__play:focus-visible img{ opacity:1; transform:scale(1.02); }
+.mv-tvid__icon{ position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:rgba(169,84,45,.94); box-shadow:0 6px 22px rgba(0,0,0,.35); }
+.mv-tvid__icon::after{ content:""; position:absolute; left:29px; top:22px; border-style:solid; border-width:14px 0 14px 22px; border-color:transparent transparent transparent #fff; }
+.mv-tvid figcaption{ margin-top:8px; color:#555; font-size:.95rem; }
 @media (max-width: 640px){ .mv-doc__grid{ grid-template-columns:1fr; } .mv-team{ grid-template-columns:1fr; } }
 
 /* Featured video on guide pages (click to play) */
