@@ -919,6 +919,27 @@
     .mv-panel__head{ font-size: 18px; font-weight: 750; line-height: 1.3; }
     .mv-panel__head--loading, .mv-panel__head--empty{ font-size: 17px; font-weight: 650; }
     .mv-panel__head--unavailable, .mv-panel__head--unconfirmed{ color: #9a3412; }
+    /* RV1: the wait is narrated in the three things the booking system is really doing, then the price lands.
+       No delay is added to the answer; the reveal itself is under a second and is skipped for reduced motion. */
+    .mv-panel__steps{ display: flex; gap: 6px; margin-top: 10px; }
+    .mv-panel__steps i{ width: 22px; height: 4px; border-radius: 999px; background: #e7e2d9; transition: background .25s ease; }
+    .mv-panel__steps i.is-on{ background: #15803d; }
+    .mv-panel__head--loading.is-step{ animation: mvStepIn .28s ease both; }
+    @keyframes mvStepIn{ from{ opacity: 0; transform: translateY(4px); } to{ opacity: 1; transform: none; } }
+    @keyframes mvFadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+    @keyframes mvPopIn{ 0%{ opacity: 0; transform: translateY(6px) scale(.96); } 70%{ opacity: 1; transform: translateY(0) scale(1.03); } 100%{ opacity: 1; transform: none; } }
+    @keyframes mvStrike{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+    [data-reveal="1"] .mv-panel__was{ text-decoration: none; position: relative; justify-self: start; width: max-content; animation: mvFadeIn .22s ease both; }
+    [data-reveal="1"] .mv-panel__was::after{ content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 1.5px; background: currentColor; transform-origin: left center; animation: mvStrike .28s .28s ease-out both; }
+    [data-reveal="1"] .mv-panel__price{ animation: mvPopIn .36s .5s ease-out both; }
+    [data-reveal="1"] .mv-panel__badge{ animation: mvPopIn .36s .66s ease-out both; }
+    [data-reveal="1"] .mv-panel__sub, [data-reveal="1"] .mv-panel__rows, [data-reveal="1"] .mv-panel__status--ok{ animation: mvFadeIn .3s .8s ease both; }
+    @media (prefers-reduced-motion: reduce){
+        .mv-panel__head--loading.is-step, [data-reveal="1"] .mv-panel__was, [data-reveal="1"] .mv-panel__price, [data-reveal="1"] .mv-panel__badge,
+        [data-reveal="1"] .mv-panel__sub, [data-reveal="1"] .mv-panel__rows, [data-reveal="1"] .mv-panel__status--ok{ animation: none; }
+        [data-reveal="1"] .mv-panel__was{ text-decoration: line-through; }
+        [data-reveal="1"] .mv-panel__was::after{ display: none; }
+    }
     .mv-panel__top{ display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 8px; }
     .mv-panel__was{ grid-column: 1 / -1; font-size: 14px; color: #6b6b6b; text-decoration: line-through; }
     .mv-panel__price{ font-size: 26px; font-weight: 800; line-height: 1.15; }
@@ -3421,6 +3442,10 @@
         datesLinkInvalid: "The dates in this link couldn't be used. Choose new dates above.",
         capacityHead: "Choose fewer guests to see a price"
     };
+    // RV1: what the booking system is doing while the guest waits. Step 1 runs during the availability check;
+    // steps 2 and 3 run during the single pricing request, which works out the Airbnb price and the discount.
+    const PANEL_STEPS = ["Checking availability…", "Comparing with the Airbnb price…", "Applying your Book Direct discount…"];
+    const PANEL_STEP_MS = 850;   // how long step 2 shows before step 3, only while the price is still on its way
     const fmtLongDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(y, m - 1, d)); };
     const panelLive = () => routeView === "property";
     /** UX5: commit a new guest count from the panel. Same committed state as dates (the shared search input), URL via
@@ -3503,7 +3528,20 @@
             capacityHint();
             return card;
         }
-        head(PANEL_TEXT.checking, "loading");
+        head(PANEL_STEPS[0], "loading");
+        // RV1 step indicator; `stepTimer` is cleared the moment an answer (of any kind) arrives.
+        const dots = el("div", "mv-panel__steps"); dots.setAttribute("aria-hidden", "true");
+        PANEL_STEPS.forEach((_, i) => { const d = el("i", i === 0 ? "is-on" : ""); dots.appendChild(d); });
+        live.appendChild(dots);
+        let stepTimer = null;
+        const showStep = (i) => {
+            const h = live.querySelector(".mv-panel__head--loading");
+            if (!h || card.dataset.state !== "loading") return;
+            h.textContent = PANEL_STEPS[i];
+            h.classList.remove("is-step"); void h.offsetWidth; h.classList.add("is-step");
+            [...dots.children].forEach((d, n) => d.classList.toggle("is-on", n <= i));
+        };
+        const stopSteps = () => { if (stepTimer !== null) { clearTimeout(stepTimer); stepTimer = null; } };
         capacityHint();
         (async () => {
             // 1) fresh occupancy check for exactly this stay (arrival-inclusive / departure-exclusive), fail closed
@@ -3523,7 +3561,10 @@
             }
             // 2) server quote: bookability, restrictions, capacity, price and the D4 estimate (validated by parseQuoteResponse)
             const req = { id: Number(p.id), from: seed.start, to: seed.end, guests };
+            showStep(1);
+            stepTimer = setTimeout(() => { stepTimer = null; if (current()) showStep(2); }, PANEL_STEP_MS);
             const r = await fetchQuote(req);
+            stopSteps();
             if (!current()) return;
             if (r.state === "unavailable") {
                 head(PANEL_TEXT.unavailable, "unavailable");
@@ -3541,6 +3582,7 @@
             const nights = `${r.nights} night${r.nights === 1 ? "" : "s"}`;
             const d = r.direct && r.direct.status === "estimated" ? r.direct : null;
             live.innerHTML = ""; statusBox.innerHTML = ""; extra.innerHTML = ""; card.dataset.state = d ? "direct" : "quoted";
+            if (d && d.reference) card.dataset.reveal = "1"; else delete card.dataset.reveal;   // RV1: the price lands (CSS only; everything is in the page at once)
             const top = el("div", "mv-panel__top");
             if (d) {
                 // V2: the headline compares like with like — the stay itself, without fees — so the two figures differ by exactly the stated percentage.
