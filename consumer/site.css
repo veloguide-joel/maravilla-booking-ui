@@ -22,6 +22,7 @@
 .mv-nav summary::after{ content:" \25BE"; color:#666; }
 .mv-nav > a:hover, .mv-nav summary:hover, .mv-nav__menu[open] summary{ background:#f4eee4; }
 .mv-nav a[aria-current="page"]{ color:#1F4D3E; font-weight:650; }
+.mv-nav__book{ color:#A9552F; font-weight:700; }
 .mv-nav__menu{ position:relative; }
 .mv-nav__list{ position:absolute; z-index:30; top:100%; right:0; min-width:210px; background:#fff; border:1px solid #e6e6e6; border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,.12); padding:6px; }
 .mv-nav__list a{ display:block; padding:9px 12px; border-radius:8px; color:#1b1b1b; text-decoration:none; white-space:nowrap; }
