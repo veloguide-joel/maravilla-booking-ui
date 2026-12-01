@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MiCasaDirect — Book direct</title>
+    <title>MiCasaDirect — Book Direct, Save up to 20% vs Airbnb</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MiCasaDirect">
+    <meta property="og:title" content="MiCasaDirect — Book Direct, Save up to 20% vs Airbnb">
+    <meta property="og:description" content="Vacation homes in Bucerías, Mexico, booked directly with the owners. Save up to 20% off the published Airbnb price for the same home and dates.">
+    <meta property="og:image" content="https://www.micasadirect.com/consumer/img/share-1200x630.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="MiCasaDirect: book your Bucerías stay direct and save up to 20% vs Airbnb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="description" content="Vacation homes in Bucerías, Mexico, booked directly with the owners. Save up to 20% off the published Airbnb price for the same home and dates.">
+    <meta property="og:url" content="https://www.micasadirect.com/">
     <link rel="icon" type="image/svg+xml" href="/consumer/img/icon.svg">
     <link rel="stylesheet" href="/consumer/site.css">
     <!-- Soft launch (owner, 2026-11-27): not promoted yet, so search engines are asked not to list the site. Remove this line when the owner says to open it up. -->
@@ -20,7 +31,7 @@
         <span class="mv-brand__text"><span class="mv-brand__name">MiCasa<span>Direct</span></span><span class="mv-brand__by">by <b>maraVilla</b> Nayarit</span></span>
     </a>
     <nav class="mv-nav" aria-label="Main">
-        <a href="/" aria-current="page">Stays</a>
+        <a href="/" aria-current="page"><span class="mv-nav__book">Book</span> Stays</a>
         <details class="mv-nav__menu"><summary>Local Guides</summary><div class="mv-nav__list"><a href="/guides/bucerias">Bucerías Guide</a></div></details>
         <details class="mv-nav__menu"><summary>About Us</summary><div class="mv-nav__list"><a href="/about/why-micasadirect">Why MiCasaDirect</a><a href="/about/team">Meet the Team</a></div></details>
         <a href="/manage">Manage booking</a>
@@ -39,6 +50,14 @@
         <div class="mv-hero__text">
             <h1 id="mvIntroTitle" class="mv-hero__title">Book your Bucerías stay directly with the owners</h1>
             <p class="mv-hero__lead">Save up to 20% off the published Airbnb price for the same home and dates. See your full price before you pay.</p>
+            <!-- HS1 (owner + Jillian, 2026-12-01): a visitor who has never seen the site must see at once that they can book here. A compact copy of
+                 the search sits on the photo; it drives the ONE real search below (same dates, same guests) and steps aside once dates are chosen. -->
+            <div id="mvHeroSearch" class="mv-herosearch" role="group" aria-label="Search availability">
+                <button id="mvHeroDates" class="mv-herosearch__field" type="button"><span class="mv-herosearch__label">Dates</span><span id="mvHeroDatesText" class="mv-herosearch__value">Add dates</span></button>
+                <label class="mv-herosearch__field" for="mvHeroGuests"><span class="mv-herosearch__label">Guests</span>
+                    <select id="mvHeroGuests" class="mv-herosearch__value"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></label>
+                <button id="mvHeroGo" class="mv-herosearch__go" type="button">Search availability</button>
+            </div>
         </div>
     </section>
     <!-- H3 (owner-approved homepage UX, 2026-11-28): three benefit cards, the savings card in terracotta -->
@@ -242,14 +261,25 @@
     }
 
     /* H1: top bar + introduction */
-    .mv-hero{ position:relative; border-radius:18px; overflow:hidden; margin: 6px 0 16px; height: clamp(260px, 46vh, 460px); background:#1F4D3E; }
+    .mv-hero{ position:relative; border-radius:18px; overflow:hidden; margin: 6px 0 16px; height: clamp(320px, 50vh, 480px); background:#1F4D3E; }
     .mv-hero picture, .mv-hero__img{ position:absolute; inset:0; width:100%; height:100%; }
     .mv-hero__img{ object-fit:cover; object-position: 50% 58%; display:block; }
     .mv-hero::after{ content:""; position:absolute; inset:0; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.38) 42%, rgba(0,0,0,0) 78%), linear-gradient(0deg, rgba(0,0,0,.28), rgba(0,0,0,0) 45%); }
     .mv-hero__text{ position:absolute; z-index:1; left:0; top:50%; transform: translateY(-58%); padding: 22px 30px; max-width: 560px; color:#fff; text-align:left; }
     .mv-hero__title{ font-size: clamp(1.55rem, 4.4vw, 2.5rem); line-height:1.15; margin:0 0 8px; text-shadow: 0 1px 14px rgba(0,0,0,.45); }
     .mv-hero__lead{ font-size: clamp(.98rem, 2.2vw, 1.12rem); line-height:1.45; margin:0; text-shadow: 0 1px 10px rgba(0,0,0,.5); }
-    @media (max-width: 720px){ .mv-hero{ height: clamp(240px, 42vh, 340px); border-radius:14px; } .mv-hero__text{ padding:16px; top:auto; bottom:0; transform:none; }
+    /* HS1: compact search on the hero photo */
+    .mv-herosearch{ display:flex; align-items:stretch; gap:0; margin-top:16px; background:#fff; border-radius:14px; box-shadow: 0 6px 24px rgba(0,0,0,.28); overflow:hidden; max-width:520px; }
+    .mv-herosearch[hidden]{ display:none; }
+    .mv-herosearch__field{ flex:1 1 0; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:9px 14px; background:#fff; border:0; border-right:1px solid #E8DECE; color:#1b1b1b; font:inherit; text-align:left; cursor:pointer; min-width:0; }
+    .mv-herosearch__label{ font-size:.68rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#1F4D3E; }
+    .mv-herosearch__value{ font-size:.98rem; font-weight:600; color:#1b1b1b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    select.mv-herosearch__value{ border:0; background:transparent; padding:0; margin:0; font:inherit; font-weight:600; cursor:pointer; }
+    .mv-herosearch__go{ flex:0 0 auto; border:0; background:#A9552F; color:#fff; font:inherit; font-weight:700; font-size:1rem; padding:0 20px; cursor:pointer; }
+    .mv-herosearch__go:hover, .mv-herosearch__go:focus-visible{ background:#8E4525; }
+    .mv-herosearch__field:focus-visible, .mv-herosearch__go:focus-visible{ outline:3px solid #4E8571; outline-offset:-3px; }
+    @media (max-width: 720px){ .mv-herosearch{ margin-top:12px; max-width:none; } .mv-herosearch__field{ display:none; } .mv-herosearch__go{ flex:1 1 auto; padding:13px 16px; font-size:1.05rem; } }
+    @media (max-width: 720px){ .mv-hero{ height: clamp(300px, 50vh, 400px); border-radius:14px; } .mv-hero__text{ padding:16px; top:auto; bottom:0; transform:none; }
         .mv-hero::after{ background: linear-gradient(0deg, rgba(0,0,0,.66) 0%, rgba(0,0,0,.3) 55%, rgba(0,0,0,.05) 100%); } }
     /* B1 (owner's final brand direction, 2026-11-27): Playfair Display for titles */
     .mv-hero__title, .mv-prop__title, .mv-prop__h2, .mv-host__name{ font-family: "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: 0; }
@@ -2363,6 +2393,26 @@
     };
 
     $datesBtn.addEventListener("click", openCalendar);
+    // HS1: the hero's compact search drives the one real search. Dates / Search bring the main search into view and open its calendar
+    // (or, when dates are already chosen, run the search); Guests is the same value in both places. Once dates are chosen it steps aside.
+    (() => {
+        const hs = $("mvHeroSearch"); if (!hs) return;
+        const main = document.querySelector(".mv-search"), hg = $("mvHeroGuests"), mg = $("mvGuests"), txt = $("mvHeroDatesText");
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const go = () => {
+            if (main) main.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+            const chosen = $("mvCheckin").value && $("mvCheckout").value;
+            window.setTimeout(() => { if (chosen) $("mvSearchBtn").click(); else openCalendar(); }, reduce ? 0 : 420);
+        };
+        $("mvHeroDates").addEventListener("click", go);
+        $("mvHeroGo").addEventListener("click", go);
+        hg.value = mg.value;
+        hg.addEventListener("change", () => { if (mg.value !== hg.value) { mg.value = hg.value; mg.dispatchEvent(new Event("change", { bubbles: true })); } });
+        mg.addEventListener("change", () => { if ([...hg.options].some((o) => o.value === mg.value)) hg.value = mg.value; });
+        const sync = () => { const t = ($datesBtn.textContent || "").trim() || "Add dates"; txt.textContent = t; hs.hidden = t !== "Add dates"; };
+        new MutationObserver(sync).observe($datesBtn, { childList: true, characterData: true, subtree: true });
+        sync();
+    })();
     $datesClear.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
