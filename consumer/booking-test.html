@@ -1842,6 +1842,15 @@
     // V3: when the discount covers the cleaning fee too, the page shows ONE channel total and ONE direct total.
     const wholeTotal = (d) => !!d.reference && d.feesInDiscount > 0 && !(d.fees > 0);
 
+    // T1: guests see totals WITH taxes, as Airbnb shows them. Same rule as checkout: 16% IVA + 5% lodging tax, each rounded on the pre-tax total.
+    const TAX_PARTS_BPS = [1600, 500];
+    const taxOn = (amount) => TAX_PARTS_BPS.reduce((sum, bps) => sum + Math.floor((Math.round(amount * 100) * bps + 5000) / 10000), 0) / 100;
+    const withTax = (d) => {
+        const refTax = taxOn(d.accommodation), directTax = taxOn(d.estimatedTotal);
+        const refTotal = Math.round((d.accommodation + refTax) * 100) / 100, directTotal = Math.round((d.estimatedTotal + directTax) * 100) / 100;
+        return { refTax, refTotal, directTax, directTotal, saving: Math.round((refTotal - directTotal) * 100) / 100 };
+    };
+
     async function fetchQuote(req) {
         if (!API_BASE) return UNCONFIRMED("NO_BACKEND");
         try {
@@ -1901,20 +1910,21 @@
             const d = r.direct && r.direct.status === "estimated" ? r.direct : null;
             if (d) {
                 box.classList.add("is-direct");
-                const headAmt = d.reference ? d.directAccommodation : d.estimatedTotal, headTxt = wholeTotal(d) ? "direct total" : d.reference ? "direct price" : "estimated direct total";
+                const tx = wholeTotal(d) ? withTax(d) : null;
+                const headAmt = tx ? tx.directTotal : d.reference ? d.directAccommodation : d.estimatedTotal, headTxt = tx ? "direct total, taxes included" : d.reference ? "direct price" : "estimated direct total";
                 const head = line(`${fmtMoney(headAmt, d.currency)}`, "mv-quote__direct");
                 head.setAttribute("aria-label", `${headTxt} ${fmtMoney(headAmt, d.currency)}`);
                 const sub = document.createElement("span"); sub.className = "mv-quote__directlabel"; sub.textContent = ` ${headTxt}`; head.appendChild(sub);
                 if (d.reference) {
-                    line(`${wholeTotal(d) ? "Airbnb total (cleaning included)" : "Airbnb price"}: ${fmtMoney(d.accommodation, d.currency)} · ${stay}`, "mv-quote__line mv-quote__std");
+                    line(`${tx ? "Airbnb total (cleaning and taxes included)" : "Airbnb price"}: ${fmtMoney(tx ? tx.refTotal : d.accommodation, d.currency)} · ${stay}`, "mv-quote__line mv-quote__std");
                     if (!wholeTotal(d)) line(`Your direct price: ${fmtMoney(d.directAccommodation, d.currency)} · ${fmtMoney(directNightly(d, r.nights), d.currency)}/night`, "mv-quote__line mv-quote__sub");
                     if (d.fees > 0) line(`Cleaning fee: ${fmtMoney(d.fees, d.currency)}`, "mv-quote__line mv-quote__sub");
                 } else {
                     line(`Standard price: ${fmtMoney(d.standardTotal, d.currency)} · ${fmtMoney(r.nightlyAverage, r.currency)}/night · ${stay}`, "mv-quote__line mv-quote__std");
                     r.breakdown.forEach((b) => line(`${b.label}: ${fmtMoney(b.total, r.currency)}`, "mv-quote__line mv-quote__sub"));
                 }
-                line(`Estimated Book Direct savings (${directPctLabel(d.rateBps)}${d.reference ? " off the Airbnb price" : ""}): −${fmtMoney(d.discount, d.currency)}`, "mv-quote__line mv-quote__save");
-                line(`${wholeTotal(d) ? "Your direct total" : d.reference && d.fees > 0 ? "Total before taxes" : "Estimated direct total"}: ${fmtMoney(d.estimatedTotal, d.currency)}`, "mv-quote__line mv-quote__esttotal");
+                line(`Estimated Book Direct savings (${directPctLabel(d.rateBps)}${d.reference ? " off the Airbnb price" : ""}): −${fmtMoney(tx ? tx.saving : d.discount, d.currency)}`, "mv-quote__line mv-quote__save");
+                line(`${tx ? "Your direct total, taxes included" : d.reference && d.fees > 0 ? "Total before taxes" : "Estimated direct total"}: ${fmtMoney(tx ? tx.directTotal : d.estimatedTotal, d.currency)}`, "mv-quote__line mv-quote__esttotal");
                 line(DIRECT_NOTE, "mv-quote__note mv-quote__directnote");
             } else {
                 box.classList.remove("is-direct");
@@ -1947,9 +1957,9 @@
             if (subtitle && d) {
                 subtitle.textContent = "";
                 subtitle.classList.add("mv-card__direct");
-                const main = document.createElement("strong"); main.className = "mv-card__directprice"; main.textContent = wholeTotal(d) ? `${fmtMoney(d.estimatedTotal, d.currency)} direct total` : d.reference ? `${fmtMoney(d.directAccommodation, d.currency)} direct price` : `${fmtMoney(d.estimatedTotal, d.currency)} est. direct total`;
-                const save = document.createElement("span"); save.className = "mv-card__directsave"; save.textContent = wholeTotal(d)
-                    ? `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · Airbnb ${fmtMoney(d.accommodation, d.currency)} · cleaning included`
+                const main = document.createElement("strong"); main.className = "mv-card__directprice"; const tx = wholeTotal(d) ? withTax(d) : null; main.textContent = tx ? `${fmtMoney(tx.directTotal, d.currency)} direct total` : d.reference ? `${fmtMoney(d.directAccommodation, d.currency)} direct price` : `${fmtMoney(d.estimatedTotal, d.currency)} est. direct total`;
+                const save = document.createElement("span"); save.className = "mv-card__directsave"; save.textContent = tx
+                    ? `Save ${fmtMoney(tx.saving, d.currency)} (${directPctLabel(d.rateBps)}) · Airbnb ${fmtMoney(tx.refTotal, d.currency)} · cleaning and taxes included`
                     : d.reference
                     ? `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · Airbnb ${fmtMoney(d.accommodation, d.currency)}${d.fees > 0 ? ` · + ${fmtMoney(d.fees, d.currency)} cleaning` : ""}`
                     : `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · standard ${fmtMoney(d.standardTotal, d.currency)}`;
@@ -3586,12 +3596,13 @@
             const top = el("div", "mv-panel__top");
             if (d) {
                 // V2: the headline compares like with like — the stay itself, without fees — so the two figures differ by exactly the stated percentage.
-                const wasAmt = d.reference ? d.accommodation : d.standardTotal, nowAmt = d.reference ? d.directAccommodation : d.estimatedTotal;
+                const tx = wholeTotal(d) ? withTax(d) : null;
+                const wasAmt = tx ? tx.refTotal : d.reference ? d.accommodation : d.standardTotal, nowAmt = tx ? tx.directTotal : d.reference ? d.directAccommodation : d.estimatedTotal;
                 const std = el("div", "mv-panel__was", fmtMoney(wasAmt, d.currency)); std.setAttribute("aria-label", `${stdLabel(d)} ${fmtMoney(wasAmt, d.currency)}`);
                 const price = el("div", "mv-panel__price", fmtMoney(nowAmt, d.currency)); price.id = "mvPanelPrice";
                 const badge = el("span", "mv-panel__badge", d.reference ? `Save ${directPctLabel(d.rateBps)} vs Airbnb` : `Save ${directPctLabel(d.rateBps)}`);
                 top.append(std, price, badge);
-                live.append(top, el("div", "mv-panel__sub", wholeTotal(d) ? `Direct total · ${nights} · cleaning included` : d.reference ? `Direct price · ${nights} · ${fmtMoney(directNightly(d, r.nights), d.currency)}/night` : `Estimated direct total · ${nights}`));
+                live.append(top, el("div", "mv-panel__sub", tx ? `Direct total · ${nights} · cleaning and taxes included` : d.reference ? `Direct price · ${nights} · ${fmtMoney(directNightly(d, r.nights), d.currency)}/night` : `Estimated direct total · ${nights}`));
             } else {
                 const price = el("div", "mv-panel__price", fmtMoney(r.total, r.currency)); price.id = "mvPanelPrice";
                 top.appendChild(price);
@@ -3603,12 +3614,14 @@
             const row = (k, val, cls) => { const w = el("div", `mv-panel__row ${cls || ""}`.trim()); w.append(el("dt", "", k), el("dd", "", val)); rows.appendChild(w); };
             if (!(d && d.reference) && r.breakdown.length > 1) r.breakdown.forEach((b) => row(b.label, b.total < 0 ? `−${fmtMoney(-b.total, r.currency)}` : fmtMoney(b.total, r.currency), "mv-panel__row--line"));
             if (d && wholeTotal(d)) {
-                // V3: Airbnb's total for the same stay (nights + cleaning), the saving on all of it, and what the guest pays before taxes.
+                // V3: Airbnb's total for the same stay (nights + cleaning), the saving on all of it, and what the guest pays, both with taxes included (T1).
                 row(`Airbnb price · ${nights}`, fmtMoney(d.stayOnly, d.currency), "mv-panel__row--line");
                 row("Airbnb cleaning fee", fmtMoney(d.feesInDiscount, d.currency), "mv-panel__row--line");
-                row("Airbnb total", fmtMoney(d.accommodation, d.currency), "mv-panel__row--std");
-                row(`Book Direct savings (${directPctLabel(d.rateBps)})`, `−${fmtMoney(d.discount, d.currency)}`, "mv-panel__row--save");
-                row("Your direct total", fmtMoney(d.estimatedTotal, d.currency), "mv-panel__row--total");
+                const tx = withTax(d);
+                row("Airbnb taxes (21%)", fmtMoney(tx.refTax, d.currency), "mv-panel__row--line");
+                row("Airbnb total", fmtMoney(tx.refTotal, d.currency), "mv-panel__row--std");
+                row(`Book Direct savings (${directPctLabel(d.rateBps)})`, `−${fmtMoney(tx.saving, d.currency)}`, "mv-panel__row--save");
+                row("Your direct total · taxes included", fmtMoney(tx.directTotal, d.currency), "mv-panel__row--total");
             } else if (d && d.reference) {
                 // V2: the channel price for the same stay, the saving against it, and fees that are the same either way.
                 row(`Airbnb price · ${nights}`, fmtMoney(d.accommodation, d.currency), "mv-panel__row--line");
@@ -3631,7 +3644,7 @@
             if (bookUrl) {
                 const book = el("a", "mv-btn mv-btn--primary mv-panel__book", "Book now"); book.id = "mvPanelBook"; book.href = bookUrl; book.rel = "noopener";
                 extra.appendChild(book);
-                extra.appendChild(el("div", "mv-panel__disclaimer", "Taxes (16% IVA and 5% lodging tax) are added at checkout. You review the final total before paying."));
+                extra.appendChild(el("div", "mv-panel__disclaimer", d && wholeTotal(d) ? "Taxes (16% IVA and 5% lodging tax) are included in the totals above. You review the final total before paying." : "Taxes (16% IVA and 5% lodging tax) are added at checkout. You review the final total before paying."));
             }
         })();
         return card;
