@@ -2528,7 +2528,7 @@
                 </button>
                 <a class="mv-card__media" href="${href}" data-card-link="1" tabindex="-1" aria-hidden="true">${image}</a>
                 <div class="mv-card__body">
-                    <div class="mv-card__title"><a class="mv-card__link" href="${href}" data-card-link="1">${esc(p.name)}</a></div>
+                    <div class="mv-card__title"><a class="mv-card__link notranslate" translate="no" href="${href}" data-card-link="1">${esc(p.name)}</a></div>
                     <div class="mv-card__meta">
                         <span>Sleeps ${p.sleeps}</span>
                         <span>${subtitle}</span>
@@ -3166,7 +3166,7 @@
     function openGallery(p, start, opener) {
         if (!p || !Array.isArray(p.images) || !p.images.length) return;
         gallery.open = true; gallery.p = p; gallery.opener = opener || document.activeElement;
-        $galleryTitle.textContent = p.name;
+        $galleryTitle.textContent = p.name; $galleryTitle.setAttribute("translate", "no");
         $gallery.hidden = false; $gallery.setAttribute("aria-hidden", "false");
         document.documentElement.classList.add("mv-gallery-open");
         $propertyView.inert = true;
@@ -3253,7 +3253,7 @@
             e.preventDefault(); goBackToResults();
         });
         $propertyView.appendChild(back);
-        const h1 = document.createElement("h1"); h1.className = "mv-prop__title"; h1.id = "mvPropTitle"; h1.tabIndex = -1;
+        const h1 = document.createElement("h1"); h1.className = "mv-prop__title notranslate"; h1.id = "mvPropTitle"; h1.tabIndex = -1; h1.setAttribute("translate", "no");   // home names are proper names: never auto-translated
         const p = Number.isInteger(id) ? PROPERTIES.find((x) => Number(x.id) === id) : null; // malformed path (NaN) -> not found
         if (!p) {
             const box = document.createElement("div"); box.className = "mv-prop__empty";

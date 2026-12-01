@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /manage
+
+Sitemap: https://www.micasadirect.com/sitemap.xml
