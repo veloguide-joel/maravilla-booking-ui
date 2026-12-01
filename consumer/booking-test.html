@@ -29,7 +29,7 @@
         <span class="mv-brand__text"><span class="mv-brand__name">MiCasa<span>Direct</span></span><span class="mv-brand__by">by <b>maraVilla</b> Nayarit</span></span>
     </a>
     <nav class="mv-nav" aria-label="Main">
-        <a href="/" aria-current="page"><span class="mv-nav__book">Book</span> Stays</a>
+        <a id="mvNavBook" href="/#book" aria-current="page"><span class="mv-nav__book">Book</span> Stays</a>
         <details class="mv-nav__menu"><summary>Local Guides</summary><div class="mv-nav__list"><a href="/guides/bucerias">Bucerías Guide</a></div></details>
         <details class="mv-nav__menu"><summary>About Us</summary><div class="mv-nav__list"><a href="/about/why-micasadirect">Why MiCasaDirect</a><a href="/about/team">Meet the Team</a></div></details>
         <a href="/manage">Manage booking</a>
@@ -2404,6 +2404,19 @@
         };
         $("mvHeroDates").addEventListener("click", go);
         $("mvHeroGo").addEventListener("click", go);
+        // NB1 (owner, 2026-12-01): "Book Stays" in the menu does what the hero search does. On the home view it acts in place;
+        // from a property view or another page the link is "/#book", and the home view acts on arrival.
+        const nb = $("mvNavBook");
+        if (nb) nb.addEventListener("click", (event) => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (window.location.pathname !== "/") return;
+            event.preventDefault();
+            go();
+        });
+        if (window.location.pathname === "/" && window.location.hash === "#book") {
+            try { window.history.replaceState(window.history.state, "", "/" + window.location.search); } catch (_) { /* keep the hash */ }
+            window.setTimeout(go, 500);
+        }
         hg.value = mg.value;
         hg.addEventListener("change", () => { if (mg.value !== hg.value) { mg.value = hg.value; mg.dispatchEvent(new Event("change", { bubbles: true })); } });
         mg.addEventListener("change", () => { if ([...hg.options].some((o) => o.value === mg.value)) hg.value = mg.value; });
