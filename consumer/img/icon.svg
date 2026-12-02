@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1F4D3E"/>
+  <rect width="64" height="64" rx="14" fill="#12365E"/>
   <g transform="translate(9 18) scale(0.385)">
     <defs><clipPath id="k"><rect x="0" y="0" width="120" height="52"/></clipPath></defs>
     <polyline clip-path="url(#k)" points="-6,66 40,10 60,34 80,10 126,66" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="miter" stroke-miterlimit="6"/>
