@@ -1,5 +1,5 @@
-/* Brand (owner's final direction, 2026-11-27): Coastal Green #1F4D3E, Terracotta #A9552F (buttons, accents), Olive #8A9D6A (decoration only:
-   too light for text), Sand #E8DECE. Titles in Playfair Display, everything else in Montserrat; both are self-hosted (SIL Open Font License). */
+/* Brand (owner, 2026-12-02; replaces the green and terracotta of 2026-11-27): Navy #12365E (logo, headings, navigation, text accents), bright turquoise #1EA7DD ("Direct" in the wordmark, small highlights), deeper turquoise #0A78A6 (buttons, links, selected states: white text stays readable), pale sky #E3F3FB (soft backgrounds). Light sky #7FC4E3 (decoration only:
+   too light for text), Sand #DCEBF5. Titles in Playfair Display, everything else in Montserrat; both are self-hosted (SIL Open Font License). */
 @font-face{ font-family:"Playfair Display"; font-style:normal; font-weight:600; font-display:swap; src:url("/consumer/fonts/playfair-display-latin-600-normal.woff2") format("woff2"); }
 @font-face{ font-family:"Playfair Display"; font-style:normal; font-weight:700; font-display:swap; src:url("/consumer/fonts/playfair-display-latin-700-normal.woff2") format("woff2"); }
 @font-face{ font-family:"Montserrat"; font-style:normal; font-weight:400; font-display:swap; src:url("/consumer/fonts/montserrat-latin-400-normal.woff2") format("woff2"); }
@@ -12,36 +12,36 @@
 .mv-brand{ display:flex; align-items:center; gap:10px; text-decoration:none; }
 .mv-brand__mark{ width:60px; height:35px; display:block; }
 .mv-brand__text{ display:flex; flex-direction:column; line-height:1.05; }
-.mv-brand__name{ font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-weight:600; font-size:1.55rem; color:#1F4D3E; }
-.mv-brand__name span{ color:#A9552F; }
-.mv-brand__by{ font-size:.72rem; color:#1F4D3E; letter-spacing:.4px; margin-top:2px; } .mv-brand__by b{ font-weight:600; }
+.mv-brand__name{ font-family:"Playfair Display", Georgia, "Times New Roman", serif; font-weight:600; font-size:1.55rem; color:#12365E; }
+.mv-brand__name span{ color:#1EA7DD; }
+.mv-brand__by{ font-size:.72rem; color:#12365E; letter-spacing:.4px; margin-top:2px; } .mv-brand__by b{ font-weight:600; }
 @media (max-width: 640px){ .mv-brand__by{ display:none; } .mv-brand__mark{ width:48px; height:28px; } .mv-brand__name{ font-size:1.35rem; } }
 .mv-nav{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:.97rem; }
 .mv-nav > a, .mv-nav summary{ display:block; padding:8px 10px; border-radius:10px; color:#1b1b1b; text-decoration:none; cursor:pointer; list-style:none; }
 .mv-nav summary::-webkit-details-marker{ display:none; }
 .mv-nav summary::after{ content:" \25BE"; color:#666; }
-.mv-nav > a:hover, .mv-nav summary:hover, .mv-nav__menu[open] summary{ background:#f4eee4; }
-.mv-nav a[aria-current="page"]{ color:#1F4D3E; font-weight:650; }
-.mv-nav__book{ color:#A9552F; font-weight:700; }
+.mv-nav > a:hover, .mv-nav summary:hover, .mv-nav__menu[open] summary{ background:#EDF6FB; }
+.mv-nav a[aria-current="page"]{ color:#12365E; font-weight:650; }
+.mv-nav__book{ color:#0A78A6; font-weight:700; }
 .mv-nav__menu{ position:relative; }
 .mv-nav__list{ position:absolute; z-index:30; top:100%; right:0; min-width:210px; background:#fff; border:1px solid #e6e6e6; border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,.12); padding:6px; }
 .mv-nav__list a{ display:block; padding:9px 12px; border-radius:8px; color:#1b1b1b; text-decoration:none; white-space:nowrap; }
-.mv-nav__list a:hover{ background:#f4eee4; }
+.mv-nav__list a:hover{ background:#EDF6FB; }
 @media (max-width: 640px){ .mv-nav{ width:100%; } .mv-nav__list{ right:auto; left:0; } }
 
 body.mv-page{ margin:0; background:#fff; color:#1b1b1b; font-family: "Montserrat",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; line-height:1.55; }
 .mv-doc{ max-width:820px; margin:0 auto; padding:8px 14px 56px; }
 .mv-doc h1, .mv-doc h2, .mv-team h2{ font-family:"Playfair Display", Georgia, "Times New Roman", serif; }
 .mv-doc h1{ font-size: clamp(1.7rem, 4.5vw, 2.3rem); line-height:1.2; margin:18px 0 10px; }
-.mv-doc h2{ font-size:1.25rem; margin:30px 0 8px; color:#1F4D3E; }
+.mv-doc h2{ font-size:1.25rem; margin:30px 0 8px; color:#12365E; }
 .mv-doc p{ margin:0 0 14px; } .mv-doc ul{ margin:0 0 14px; padding-left:22px; } .mv-doc li{ margin-bottom:6px; }
-.mv-doc a{ color:#1F4D3E; }
+.mv-doc a{ color:#12365E; }
 .mv-doc__lead{ font-size:1.1rem; color:#333; }
 .mv-doc__note{ font-size:.88rem; color:#666; }
-.mv-doc__cta{ display:inline-block; margin-top:8px; padding:12px 18px; border-radius:12px; background:#A9552F; color:#fff !important; text-decoration:none; font-weight:650; }
+.mv-doc__cta{ display:inline-block; margin-top:8px; padding:12px 18px; border-radius:12px; background:#0A78A6; color:#fff !important; text-decoration:none; font-weight:650; }
 .mv-doc__grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin:6px 0 16px; }
 .mv-doc__card{ border:1px solid #eee; border-radius:14px; padding:14px 16px; }
-.mv-doc__card strong{ display:block; color:#1F4D3E; margin-bottom:4px; }
+.mv-doc__card strong{ display:block; color:#12365E; margin-bottom:4px; }
 .mv-team{ display:grid; grid-template-columns:120px minmax(0,1fr); gap:20px; align-items:start; border:1px solid #eee; border-radius:18px; padding:18px; margin:10px 0 18px; }
 .mv-team img{ width:120px; height:120px; border-radius:50%; object-fit:cover; display:block; }
 .mv-team h2{ margin:0 0 2px; color:#1b1b1b; } .mv-team__role{ color:#555; font-size:.92rem; margin:0 0 8px; }
@@ -58,14 +58,14 @@ body.mv-page{ margin:0; background:#fff; color:#1b1b1b; font-family: "Montserrat
 
 /* Featured video on guide pages (click to play) */
 .mv-video{ margin:22px 0 26px; }
-.mv-video__frame{ position:relative; display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:14px; overflow:hidden; background:#1F4D3E; }
+.mv-video__frame{ position:relative; display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:14px; overflow:hidden; background:#12365E; }
 .mv-video__frame img{ width:100%; height:100%; object-fit:cover; display:block; }
-.mv-video__play{ position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:#A9552F; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+.mv-video__play{ position:absolute; left:50%; top:50%; width:72px; height:72px; margin:-36px 0 0 -36px; border-radius:50%; background:#0A78A6; box-shadow:0 6px 20px rgba(0,0,0,.35); }
 .mv-video__play::after{ content:""; position:absolute; left:28px; top:21px; border-style:solid; border-width:15px 0 15px 24px; border-color:transparent transparent transparent #fff; }
 .mv-video__label{ position:absolute; left:14px; bottom:12px; padding:5px 10px; border-radius:8px; background:rgba(0,0,0,.6); color:#fff; font-size:.85rem; font-weight:600; }
 .mv-video__frame:hover .mv-video__play, .mv-video__frame:focus-visible .mv-video__play{ transform:scale(1.06); }
 .mv-video__more{ margin-top:10px; font-size:.95rem; }
 /* HS2: the one link for owners sits apart from the guest links, as an outlined button */
-.mv-nav > a.mv-nav__host{ margin-left:8px; padding:7px 14px; border:1.5px solid #1F4D3E; border-radius:999px; color:#1F4D3E; font-weight:600; }
-.mv-nav > a.mv-nav__host:hover{ background:#1F4D3E; color:#fff; }
+.mv-nav > a.mv-nav__host{ margin-left:8px; padding:7px 14px; border:1.5px solid #12365E; border-radius:999px; color:#12365E; font-weight:600; }
+.mv-nav > a.mv-nav__host:hover{ background:#12365E; color:#fff; }
 @media (max-width: 640px){ .mv-nav > a.mv-nav__host{ margin-left:0; } }
