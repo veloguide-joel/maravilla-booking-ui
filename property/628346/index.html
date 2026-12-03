@@ -2854,7 +2854,7 @@
     };
     const $propertyView = $("mvPropertyView");
     const $app = document.getElementById("mv-app");
-    const baseTitle = document.title;
+    const baseTitle = "MiCasaDirect — Book Direct, Save up to 20% vs Airbnb"; // SEO1: fixed, since a prerendered home page starts with its own title
     let routeView = "search"; // "search" | "property"
     let routeSeq = 0;         // bumps on every route change; async renders check it (no stale view updates)
     let focusTitlePending = false; // move focus to the property title once real content (or "not found") is rendered
@@ -3325,7 +3325,7 @@
         if (practical) main.appendChild(practical);
         main.appendChild(buildHost(p)); // H3
         aside.appendChild(buildBookingPanel(p)); // UX3 (replaces the UX1/UX2c request line + "opens soon" card)
-        document.title = `${p.name} · ${baseTitle}`;
+        document.title = `${p.name} – Book Direct in Bucerías | MiCasaDirect`; // SEO1: same as the prerendered title
         if (focusTitlePending) { focusTitlePending = false; h1.focus(); }
     }
     /** D1: the short summary, with "Read more" opening the full description when the feed has one that says more.
