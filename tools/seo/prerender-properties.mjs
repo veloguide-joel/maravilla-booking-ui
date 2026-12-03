@@ -49,7 +49,6 @@ function head(l) {
                 numberOfBedrooms: l.bedrooms,
                 numberOfBathroomsTotal: l.bathrooms,
                 containedInPlace: { "@type": "Place", name: building(l.name), address: { "@type": "PostalAddress", addressLocality: "Bucerías", addressRegion: "Nayarit", addressCountry: "MX" } },
-                provider: { "@id": `${SITE}/#org` },
             },
             {
                 "@type": "BreadcrumbList",
