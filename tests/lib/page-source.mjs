@@ -14,7 +14,7 @@ export function pageSource() {
 
 /** The page's single inline <script> body. */
 export function pageScript(src = pageSource()) {
-  const m = [...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+  const m = [...src.matchAll(/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g)];
   if (m.length !== 1) throw new Error(`expected exactly one inline <script>, found ${m.length}`);
   return m[0][1];
 }
