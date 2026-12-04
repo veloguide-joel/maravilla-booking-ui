@@ -2853,6 +2853,14 @@
         back: "← Back to results"
     };
     const $propertyView = $("mvPropertyView");
+    // SEO1b: a prerendered /property/<id>/ page ships a static first view and its own title. If the listings
+    // feed is still loading or could not load (e.g. a crawler that may not fetch the API), keep that static
+    // view instead of replacing it with "Loading…"/"Property not found" — otherwise Google sees a soft 404.
+    const PRERENDER = (() => {
+        const st = $propertyView && $propertyView.querySelector(".mv-prop__static");
+        const m = /^\/property\/([1-9]\d{0,11})\/?$/.exec(window.location.pathname);
+        return st && m ? { id: Number(m[1]), html: $propertyView.innerHTML, title: document.title } : null;
+    })();
     const $app = document.getElementById("mv-app");
     const baseTitle = "MiCasaDirect — Book Direct, Save up to 20% vs Airbnb"; // SEO1: fixed, since a prerendered home page starts with its own title
     let routeView = "search"; // "search" | "property"
@@ -3277,6 +3285,11 @@
         $propertyView.appendChild(back);
         const h1 = document.createElement("h1"); h1.className = "mv-prop__title notranslate"; h1.id = "mvPropTitle"; h1.tabIndex = -1; h1.setAttribute("translate", "no");   // home names are proper names: never auto-translated
         const p = Number.isInteger(id) ? PROPERTIES.find((x) => Number(x.id) === id) : null; // malformed path (NaN) -> not found
+        if (!p && PRERENDER && PRERENDER.id === id && (!listingsSettled || !PROPERTIES.length)) {
+            $propertyView.innerHTML = PRERENDER.html; // SEO1b: keep the prerendered first view (see PRERENDER)
+            document.title = PRERENDER.title;
+            return;
+        }
         if (!p) {
             const box = document.createElement("div"); box.className = "mv-prop__empty";
             const pending = !listingsSettled;
