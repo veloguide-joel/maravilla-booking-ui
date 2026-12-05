@@ -43,6 +43,10 @@
     {
       "source": "/manage",
       "destination": "/consumer/pages/manage.html"
+    },
+    {
+      "source": "/gift",
+      "destination": "/consumer/pages/gift.html"
     }
   ],
   "headers": [
