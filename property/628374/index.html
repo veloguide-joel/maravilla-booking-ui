@@ -841,6 +841,9 @@
         color: #8a8a8a;
         border: 1px solid #e6e6e6;
     }
+    /* Check-out only: the night is booked but the previous night is free, so guests can leave that morning. Not crossed out. */
+    .mv-cal__day--hostaway.is-blocked.is-checkout, .mv-hcal__swatch.is-checkout{ background: #fff; color: #333; text-decoration: none; border: 1px dashed #e8a3b1; }
+    .mv-cal__day--hostaway.is-blocked.is-checkout.is-end{ border: 2px solid #0A78A6; color: #0A78A6; }
     /* N2: a check-out day whose night is blocked keeps the blocked look and only gains the check-out outline (departure-exclusive) */
     .mv-cal__day--hostaway.is-blocked.is-end{ border: 2px solid #0A78A6; }
     .mv-modal{ overflow: auto; } /* tall modal content (calendar) scrolls instead of being clipped */
@@ -1583,8 +1586,11 @@
                 cell.dataset.state = s;
                 if (inert) cell.classList.add("is-disabled");
                 if (s === "unavailable") cell.classList.add("is-blocked");
+                // A booked night right after a free night is still a valid CHECK-OUT day (departure-exclusive): don't show it crossed out.
+                const checkoutOnly = s === "unavailable" && nightState(addDaysISO(iso, -1), state, todayIso) === "available";
+                if (checkoutOnly) cell.classList.add("is-checkout");
                 if (s === "unknown") { cell.classList.add("is-unknown"); cell.setAttribute("aria-disabled", "true"); } // unconfirmed dates cannot be chosen
-                cell.setAttribute("aria-label", `${iso}: ${s === "unavailable" ? "unavailable" : s === "available" ? "available" : s === "past" ? "past" : s === "far" ? "too far ahead" : "not confirmed"}`);
+                cell.setAttribute("aria-label", `${iso}: ${checkoutOnly ? "check-out only" : s === "unavailable" ? "unavailable" : s === "available" ? "available" : s === "past" ? "past" : s === "far" ? "too far ahead" : "not confirmed"}`);
                 grid.appendChild(cell);
             }
             months.appendChild(monthEl);
@@ -2624,6 +2630,7 @@
                         <div class="mv-hcal__legend" id="mvHostawayCalendarLegend">
                             <span><i class="mv-hcal__swatch"></i>Available night</span>
                             <span><i class="mv-hcal__swatch is-blocked"></i>Unavailable night</span>
+                <span><i class="mv-hcal__swatch is-checkout"></i>Check-out only</span>
                             <span><i class="mv-hcal__swatch is-unknown"></i>Not confirmed</span>
                         </div>
                         <div class="mv-calendar__months mv-hcal__months" id="mvHostawayCalendarMonths"></div>
@@ -3424,6 +3431,7 @@
             <div class="mv-hcal__legend" id="mvPdCalLegend">
                 <span><i class="mv-hcal__swatch"></i>Available night</span>
                 <span><i class="mv-hcal__swatch is-blocked"></i>Unavailable night</span>
+                <span><i class="mv-hcal__swatch is-checkout"></i>Check-out only</span>
                 <span><i class="mv-hcal__swatch is-unknown"></i>Not confirmed</span>
             </div>
             <div class="mv-calendar__months mv-hcal__months" id="mvPdCalMonths"></div>
