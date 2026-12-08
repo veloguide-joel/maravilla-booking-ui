@@ -115,6 +115,15 @@
 
         <button id="mvSearchBtn" class="mv-btn mv-btn--primary" type="button">Check availability</button>
     </div>
+    <!-- FLEX1 (owner request 2026-12-08): flexible dates. Pick month(s) and a minimum stay; see which homes have that many free nights in a row. -->
+    <div class="mv-flex">
+        <button id="mvFlexToggle" class="mv-flex__toggle" type="button" aria-expanded="false" aria-controls="mvFlexPanel">Flexible dates? Search by month</button>
+        <div id="mvFlexPanel" class="mv-flex__panel" hidden>
+            <fieldset class="mv-flex__group"><legend>Which months? <span>(up to 3)</span></legend><div id="mvFlexMonths" class="mv-flex__chips"></div></fieldset>
+            <fieldset class="mv-flex__group"><legend>Stay at least</legend><div id="mvFlexNights" class="mv-flex__chips"></div></fieldset>
+            <div class="mv-flex__actions"><button id="mvFlexGo" class="mv-btn mv-btn--primary" type="button" disabled>Find homes</button><span id="mvFlexStatus" class="mv-flex__status" role="status" aria-live="polite"></span></div>
+        </div>
+    </div>
 <div id="availabilityStatus" style="margin-top:8px;font-weight:bold;"></div>
 <div id="availabilityPrice" style="margin-top:4px;"></div>
 <div id="mvCurrencyNote" style="margin-top:6px;font-size:12px;opacity:.75;">Prices are in US dollars.</div>
@@ -523,6 +532,23 @@
     .mv-intro__ask a{ color:#12365E; }
     @media (max-width: 720px){ .mv-intro__points{ grid-template-columns: 1fr; gap:8px; } }
 
+    /* FLEX1: flexible dates */
+    .mv-flex{ margin: 10px 0 4px; }
+    .mv-flex__toggle{ background: none; border: 0; padding: 4px 0; color: #0A78A6; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .mv-flex__panel{ background: #fff; border: 1px solid #eee; border-radius: 18px; padding: 14px 16px; margin-top: 8px; }
+    .mv-flex__group{ border: 0; margin: 0 0 12px; padding: 0; }
+    .mv-flex__group legend{ font-weight: 600; margin-bottom: 8px; }
+    .mv-flex__group legend span{ font-weight: 400; opacity: .7; }
+    .mv-flex__chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+    .mv-flex__chip{ border: 1px solid #cfd8dc; background: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+    .mv-flex__chip[aria-pressed="true"]{ background: #0A78A6; border-color: #0A78A6; color: #fff; }
+    .mv-flex__actions{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mv-flex__status{ font-size: 14px; }
+    .mv-card__flex{ margin-top: 10px; border-top: 1px solid #eef2f4; padding-top: 8px; }
+    .mv-card__flex p{ margin: 0 0 6px; font-size: 13px; opacity: .8; }
+    .mv-card__flex ul{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .mv-flex__stretch{ border: 1px solid #0A78A6; color: #0A78A6; background: #f3f9fc; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+    .mv-flex__stretch:hover{ background: #e3f1f8; }
     .mv-search{
         display: grid;
         grid-template-columns: 1fr 1fr 140px 140px;
@@ -2761,6 +2787,7 @@
                     </div>
                     <div class="mv-card__tag">${esc(p.tagline || "")}</div>
                     ${airbnbRating(p.id) ? `<div class="mv-card__rating" title="${esc(airbnbRating(p.id).long)}">${esc(airbnbRating(p.id).short)}</div>` : ""}
+                    ${flexMarkup(p)}
                 </div>
             </div>
         `;
@@ -2891,6 +2918,7 @@
     }
 
     function runSearch() {
+        clearFlex(); // FLEX1: a date or guest search replaces flexible results
         const guests = parseInt($("mvGuests").value, 10);
         currentList = PROPERTIES.filter(p => p.sleeps >= guests);
         // Any date/guest change invalidates in-flight quotes and clears shown prices
@@ -2945,6 +2973,7 @@
         updateSavedCount(true);
     });
     $showAll.addEventListener("click", () => {
+        if (FLEX) { clearFlex(); const g = parseInt($("mvGuests").value, 10) || 1; currentList = PROPERTIES.filter((p) => p.sleeps >= g); }
         savedFilterActive = false;
         renderWithFilters();
         updateSavedCount(false);
@@ -2972,6 +3001,90 @@
         if (p) card.querySelectorAll("a[data-card-link]").forEach((a) => { a.href = propertyCardHref(p); });
     }
     ["pointerdown", "focusin", "contextmenu"].forEach((type) => $results.addEventListener(type, (e) => refreshCardLink(e.target)));
+    // ---- FLEX1: flexible dates (month(s) + minimum stay -> homes with that many free nights in a row) ----
+    let FLEX = null; // { nights, byId: Map(id -> [{from,to,nights}]) } while flexible results are shown
+    const FLEX_NIGHTS = [3, 4, 5, 7, 10, 14];
+    const flexFmt = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+    const flexAdd = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    function flexMarkup(p) {
+        const list = FLEX && FLEX.byId.get(String(p.id));
+        if (!list || !list.length) return "";
+        const items = list.slice(0, 6).map((r) => `<li><button type="button" class="mv-flex__stretch" data-flex-id="${esc(String(p.id))}" data-flex-from="${esc(r.from)}" data-flex-to="${esc(r.to)}"
+            aria-label="${esc(`Free ${flexFmt(r.from)} to ${flexFmt(r.to)}, ${r.nights} nights. Choose these dates`)}">${esc(flexFmt(r.from))} → ${esc(flexFmt(r.to))} · ${r.nights} nights</button></li>`).join("");
+        const more = list.length > 6 ? `<p>+ ${list.length - 6} more open stretches</p>` : "";
+        return `<div class="mv-card__flex"><p>Free (tap to choose):</p><ul>${items}</ul>${more}</div>`;
+    }
+    function clearFlex() { if (!FLEX) return; FLEX = null; const st = $("mvFlexStatus"); if (st) st.textContent = ""; }
+    (() => {
+        const toggle = $("mvFlexToggle"), panel = $("mvFlexPanel"), monthsBox = $("mvFlexMonths"), nightsBox = $("mvFlexNights"), go = $("mvFlexGo"), status = $("mvFlexStatus");
+        if (!toggle) return;
+        const now = new Date();
+        const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1)));
+        monthsBox.innerHTML = months.map((d) => `<button type="button" class="mv-flex__chip" aria-pressed="false" data-month="${d.toISOString().slice(0, 7)}">${new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(d)}</button>`).join("");
+        nightsBox.innerHTML = FLEX_NIGHTS.map((n) => `<button type="button" class="mv-flex__chip" aria-pressed="false" data-nights="${n}">${n} nights</button>`).join("");
+        const picked = (box) => [...box.querySelectorAll('[aria-pressed="true"]')];
+        const ready = () => { go.disabled = !picked(monthsBox).length || !picked(nightsBox).length; };
+        toggle.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); });
+        monthsBox.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-month]"); if (!b) return;
+            const on = b.getAttribute("aria-pressed") === "true";
+            if (!on && picked(monthsBox).length >= 3) { status.textContent = "Choose up to 3 months."; return; }
+            b.setAttribute("aria-pressed", String(!on)); status.textContent = ""; ready();
+        });
+        nightsBox.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-nights]"); if (!b) return;
+            nightsBox.querySelectorAll("[data-nights]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+            ready();
+        });
+        let seq = 0;
+        go.addEventListener("click", async () => {
+            if (go.disabled) return;
+            if (!API_BASE) { status.textContent = UI_TEXT.noBackend; return; }
+            if (!PROPERTIES.length) { status.textContent = "Our homes are still loading. Please try again in a moment."; return; }
+            const ms = picked(monthsBox).map((b) => b.dataset.month).join(",");
+            const nights = Number(picked(nightsBox)[0].dataset.nights);
+            const mine = ++seq;
+            go.disabled = true; status.textContent = "Searching…";
+            try {
+                const r = await fetch(`${API_BASE}/api/booking/flexible?months=${encodeURIComponent(ms)}&nights=${nights}&cdn=1`, { cache: "no-store" });
+                const data = await r.json().catch(() => null);
+                if (mine !== seq) return;
+                if (!r.ok || !data || data.ok !== true) throw new Error("flexible " + r.status);
+                // a flexible search replaces any date search: clear the dates (and their prices), keep the guest filter
+                setInputValue($checkinInput, ""); setInputValue($checkoutInput, ""); updateDatesDisplay(); updateSearchBtnState();
+                savedFilterActive = false; updateSavedCount(false);
+                const guests = parseInt($("mvGuests").value, 10) || 1;
+                FLEX = { nights, byId: new Map(data.homes.map((h) => [String(h.listingId), h.stretches])) };
+                currentList = PROPERTIES.filter((p) => p.sleeps >= guests && FLEX.byId.has(String(p.id)));
+                invalidateQuotes(); $availabilityStatus.textContent = ""; $availabilityPrice.textContent = "";
+                renderWithFilters();
+                const label = picked(monthsBox).map((b) => b.textContent).join(", ");
+                status.textContent = currentList.length
+                    ? `${currentList.length} home${currentList.length === 1 ? "" : "s"} with at least ${nights} free nights in a row in ${label}${guests > 1 ? ` for ${guests} guests` : ""}.`
+                    : `No home has ${nights} free nights in a row in ${label}${guests > 1 ? ` for ${guests} guests` : ""}. Try fewer nights or another month.`;
+                if (!currentList.length) $msg.textContent = "No homes match this flexible search.";
+                if (data.incomplete && data.incomplete.length) status.textContent += " Some homes could not be checked; Show all to see every home.";
+                $results.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (err) {
+                if (mine !== seq) return;
+                console.error("Flexible search failed:", err);
+                status.textContent = "The flexible search could not be completed right now. Please try again.";
+            } finally {
+                if (mine === seq) ready();
+            }
+        });
+        // tapping a free stretch opens that home with the first <nights> of the stretch chosen (the guest can extend there)
+        $results.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-flex-from]"); if (!b) return;
+            e.preventDefault(); e.stopPropagation();
+            const p = PROPERTIES.find((x) => String(x.id) === b.dataset.flexId); if (!p) return;
+            const from = b.dataset.flexFrom, end = b.dataset.flexTo;
+            let to = flexAdd(from, FLEX ? FLEX.nights : 2); if (to > end) to = end;
+            $checkinInput.value = from; $checkoutInput.value = to; updateDatesDisplay(); updateSearchBtnState();
+            openPropertyFromCard(p);
+        }, true);
+    })();
+
     function openPropertyFromCard(p) {
         guestsParamInvalid = false; guestsParamRaw = null; datesParamInvalid = false; // UX7b1: a card carries the visible search values
         // The results entry is stamped with the current search query (as UX1's Back to results builds it) and its scroll,
