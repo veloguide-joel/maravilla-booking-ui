@@ -3139,13 +3139,13 @@
         if (mine !== splitSeq || seq !== searchSeq) return;
         const good = quoted.filter((x) => x.a && x.b && x.a.currency === x.b.currency).slice(0, 4);
         if (!good.length) { clearSplits(); return; }
-        const thumb = (id) => { const img = $results.querySelector(`.mv-card[data-apartment-id="${id}"] img`); return img ? img.currentSrc || img.src : ""; };
+        const thumb = (id) => { const img = $results.querySelector(`.mv-card[data-apartment-id="${id}"] img`); return img ? (img.getAttribute("src") || "").replace(/([?&]w=)\d+/, "$1480") : ""; };
         const prop = (id) => PROPERTIES.find((p) => String(p.id) === String(id));
         const part = (x, n, price) => {
             const p = prop(x.listingId); const name = p ? p.name : `Home ${x.listingId}`;
             const href = `/property/${encodeURIComponent(String(x.listingId))}?checkin=${x.from}&checkout=${x.to}&guests=${guests}`;
             const src = thumb(x.listingId);
-            return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
+            return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" decoding="async">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
                 <span>${esc(splitFmt(x.from))} → ${esc(splitFmt(x.to))} · ${x.nights} night${x.nights === 1 ? "" : "s"}</span>
                 <span>${esc(fmtMoney(price.amount, price.currency))} direct total</span>
                 <a href="${esc(href)}">Book part ${n} →</a></div></div>`;
