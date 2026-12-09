@@ -3127,6 +3127,17 @@
         const tx = wholeTotal(d) ? withTax(d) : null;
         return { amount: tx ? tx.directTotal : d.estimatedTotal, currency: d.currency, taxed: !!tx };
     }
+    /** TRACK1: anonymous count ("split shown" / "part clicked"): dates, party size and the home only; never blocks or breaks the page. */
+    function splitEvent(body) {
+        if (!API_BASE) return;
+        try { fetch(`${API_BASE}/api/site/event`, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => {}); } catch (_) {}
+    }
+    document.addEventListener("click", (e) => {
+        const a = e.target && e.target.closest ? e.target.closest("#mvSplit a[data-split]") : null;
+        if (!a) return;
+        const [part, listingId, from, to, guests] = a.getAttribute("data-split").split("|");
+        splitEvent({ event: "split_click", from, to, guests: Number(guests), part: Number(part), listingId: Number(listingId) });
+    }, true);
     async function showSplits(checkIn, checkOut, guests, seq) {
         const $split = document.getElementById("mvSplit");
         if (!$split || !API_BASE) return;
@@ -3160,7 +3171,7 @@
             return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" decoding="async">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
                 <span>${esc(splitFmt(x.from))} → ${esc(splitFmt(x.to))} · ${x.nights} night${x.nights === 1 ? "" : "s"}</span>
                 <span>${esc(fmtMoney(price.amount, price.currency))} direct total</span>
-                <a href="${esc(href)}" target="_blank" rel="noopener">Book part ${n} →</a></div></div>`;
+                <a href="${esc(href)}" target="_blank" rel="noopener" data-split="${esc(`${n}|${x.listingId}|${checkIn}|${checkOut}|${guests}`)}">Book part ${n} →</a></div></div>`;
         };
         const splitKey = `${checkIn}|${checkOut}|${guests}`;
         $split.innerHTML = `<h2>Split your stay</h2>
@@ -3168,6 +3179,7 @@
             ${good.map(({ pr, a, b }) => `<div class="mv-split__pair"><div class="mv-split__parts">${part(pr.first, 1, a)}${part(pr.second, 2, b)}</div>
                 <div class="mv-split__total">Together: <strong>${esc(fmtMoney(a.amount + b.amount, a.currency))}</strong>${a.taxed && b.taxed ? " · cleaning and taxes included" : ""}</div></div>`).join("")}`;
         rememberSplits(splitKey, $split.innerHTML);
+        splitEvent({ event: "split_shown", from: checkIn, to: checkOut, guests: Number(guests), pairs: good.length });
     }
 
     window.addEventListener("pageshow", () => setTimeout(restoreSplits, 0));   // SPLIT1: Back to the search shows the split list again
