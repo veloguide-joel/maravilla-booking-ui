@@ -3107,6 +3107,18 @@
     // ---- SPLIT1: split your stay (two homes back to back; each part its own booking, own cleaning fee, own checkout) ----
     var splitSeq = 0;   // var + lookups inside the functions: safe even if a search runs before this point of the script
     function clearSplits() { splitSeq++; const el = document.getElementById("mvSplit"); if (el) { el.hidden = true; el.innerHTML = ""; } }
+    const SPLIT_KEY = "mvSplitV1";
+    function rememberSplits(key, html) { try { sessionStorage.setItem(SPLIT_KEY, JSON.stringify({ key, html, at: Date.now() })); } catch (_) {} }
+    /** Back button / reopened tab: show the list this tab last found for exactly these dates and guests (30 minutes at most). */
+    function restoreSplits() {
+        try {
+            const q = new URLSearchParams(location.search);
+            const v = JSON.parse(sessionStorage.getItem(SPLIT_KEY) || "null"), el = document.getElementById("mvSplit");
+            const [ci, co, g] = v && typeof v.key === "string" ? v.key.split("|") : [];
+            if (!v || !el || ci !== q.get("checkin") || co !== q.get("checkout") || (q.get("guests") && q.get("guests") !== g) || Date.now() - v.at > 30 * 60 * 1000 || !el.hidden) return;
+            el.innerHTML = v.html; el.hidden = false;
+        } catch (_) {}
+    }
     const splitFmt = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
     function splitPartTotal(r) {
         if (!r || r.state !== "quoted") return null;
@@ -3148,13 +3160,18 @@
             return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" decoding="async">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
                 <span>${esc(splitFmt(x.from))} → ${esc(splitFmt(x.to))} · ${x.nights} night${x.nights === 1 ? "" : "s"}</span>
                 <span>${esc(fmtMoney(price.amount, price.currency))} direct total</span>
-                <a href="${esc(href)}">Book part ${n} →</a></div></div>`;
+                <a href="${esc(href)}" target="_blank" rel="noopener">Book part ${n} →</a></div></div>`;
         };
+        const splitKey = `${checkIn}|${checkOut}|${guests}`;
         $split.innerHTML = `<h2>Split your stay</h2>
-            <p>No single home is free for all ${data.nights} nights, but these pairs are: stay in one home, then move to another. Each part is booked separately, with its own cleaning fee. Book part 1 first, then part 2.</p>
+            <p>No single home is free for all ${data.nights} nights, but these pairs are: stay in one home, then move to another. Each part is booked separately, with its own cleaning fee. Each link opens in a new tab, so this list stays here: book part 1, then come back for part 2.</p>
             ${good.map(({ pr, a, b }) => `<div class="mv-split__pair"><div class="mv-split__parts">${part(pr.first, 1, a)}${part(pr.second, 2, b)}</div>
                 <div class="mv-split__total">Together: <strong>${esc(fmtMoney(a.amount + b.amount, a.currency))}</strong>${a.taxed && b.taxed ? " · cleaning and taxes included" : ""}</div></div>`).join("")}`;
+        rememberSplits(splitKey, $split.innerHTML);
     }
+
+    window.addEventListener("pageshow", () => setTimeout(restoreSplits, 0));   // SPLIT1: Back to the search shows the split list again
+    setTimeout(restoreSplits, 0);
 
     function openPropertyFromCard(p) {
         guestsParamInvalid = false; guestsParamRaw = null; datesParamInvalid = false; // UX7b1: a card carries the visible search values
