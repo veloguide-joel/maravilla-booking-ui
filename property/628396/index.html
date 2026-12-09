@@ -3130,7 +3130,8 @@
         } catch (_) { data = null; }
         if (mine !== splitSeq || seq !== searchSeq) return;
         if (!data || data.ok !== true || !Array.isArray(data.pairs) || !data.pairs.length) { clearSplits(); return; }
-        const pairs = data.pairs.slice(0, 6);
+        const seen = new Set();   // one suggestion per pair of homes (the most even switch day comes first from the server)
+        const pairs = data.pairs.filter((pr) => { const k = `${pr.first.listingId}>${pr.second.listingId}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
         const quoted = await Promise.all(pairs.map(async (pr) => {
             const [a, b] = await Promise.all([pr.first, pr.second].map((x) => fetchQuote({ id: x.listingId, from: x.from, to: x.to, guests }).catch(() => null)));
             return { pr, a: splitPartTotal(a), b: splitPartTotal(b) };
