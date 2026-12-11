@@ -63,6 +63,9 @@ function head(l) {
     return `    <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}">
     <link rel="canonical" href="${url}">
+    <link rel="alternate" hreflang="en" href="${url}">
+    <link rel="alternate" hreflang="es" href="${SITE}/es/property/${l.id}">
+    <link rel="alternate" hreflang="x-default" href="${url}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MiCasaDirect">
     <meta property="og:title" content="${esc(title)}">
@@ -84,7 +87,7 @@ ${l.img ? `    <img src="${esc(l.img)}" alt="${esc(l.name)}, Bucerías" width="7
 }
 
 // Head: drop the template's title, description, canonical and og/twitter tags; keep icons, stylesheet, everything else.
-const DROP = /^\s*(<title>.*<\/title>|<meta (name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>|<link rel="canonical"[^>]*>|<script type="application\/ld\+json">.*<\/script>)\s*\n/gm;
+const DROP = /^\s*(<title>.*<\/title>|<meta (name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>|<link rel="canonical"[^>]*>|<link rel="alternate" hreflang="[^"]*"[^>]*>|<script type="application\/ld\+json">.*<\/script>)\s*\n/gm;
 const VIEW = '<div id="mvPropertyView" class="mv-prop mv-view-hidden" aria-live="polite"></div>';
 const APP = '<div id="mv-app" class="mv-app">';
 if (!template.includes(VIEW) || !template.includes(APP)) throw new Error("template markers missing: update prerender-properties.mjs");

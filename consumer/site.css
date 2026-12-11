@@ -81,3 +81,6 @@ body.mv-page{ margin:0; background:#fff; color:#1b1b1b; font-family: "Montserrat
 .mv-guide th, .mv-guide td{ text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid #e6eef3; }
 .mv-guide th{ color:#12365E; background:#F5FAFD; font-weight:650; }
 @media (max-width: 640px){ .mv-toc ol{ columns:1; } .mv-guide table{ font-size:.88rem; } .mv-guide th, .mv-guide td{ padding:7px 6px; } }
+/* ES1: language switch (EN | ES) */
+.mv-nav > a.mv-lang{ margin-left:6px; padding:6px 10px; border-radius:8px; font-weight:700; font-size:.85rem; letter-spacing:.04em; color:#12365E; background:#EAF5FB; }
+.mv-nav > a.mv-lang:hover{ background:#12365E; color:#fff; }

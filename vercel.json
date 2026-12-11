@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/es",
+      "destination": "/consumer/booking-test.html"
+    },
+    {
+      "source": "/es/",
+      "destination": "/consumer/booking-test.html"
+    },
+    {
+      "source": "/es/property/:id",
+      "destination": "/consumer/booking-test.html"
+    },
+    {
+      "source": "/es/property/:id/",
+      "destination": "/consumer/booking-test.html"
+    },
+    {
       "source": "/",
       "destination": "/consumer/booking-test.html"
     },
