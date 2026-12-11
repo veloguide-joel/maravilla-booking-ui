@@ -195,11 +195,31 @@
   ];
   var missing = window.__mvMissing = new Set();
   var SKIP = "script,style,noscript,code,[translate=no],.notranslate,.mv-brand,.mv-review__quote,blockquote";
+  // home descriptions: paragraphs from consumer/i18n-desc-es.js; a summary ("first words…") is rebuilt from them
+  var DESC = {};
+  function summaryEs(k) {
+    if (k.slice(-1) !== "…") return null;
+    var s = k.slice(0, -1).trim(), out = [], guard = 0, p;
+    while (s && guard++ < 12) {
+      var hit = null;
+      for (p in DESC) if (s.indexOf(p) === 0) { hit = p; break; }
+      if (hit) { out.push(DESC[hit]); s = s.slice(hit.length).trim(); continue; }
+      for (p in DESC) if (p.indexOf(s) === 0) { hit = p; break; }
+      if (!hit) return null;
+      out.push(DESC[hit]); break;
+    }
+    var full = out.join(" "), max = Math.max(160, k.length + 20);
+    if (full.length <= max) return full;
+    var cut = full.slice(0, max), sp = cut.lastIndexOf(" ");
+    return (sp > max * 0.6 ? cut.slice(0, sp) : cut) + "…";
+  }
   function fix(t) { return t.replace(/\b1 night\b/g, "1 noche").replace(/\b(\d+) nights\b/g, "$1 noches"); }
   function tr(text) {
     var k = text.replace(/\s+/g, " ").trim();
     if (!k || !/[A-Za-z]{2}/.test(k)) return null;
     if (Object.prototype.hasOwnProperty.call(D, k)) return text.replace(text.trim(), D[k]);
+    if (Object.prototype.hasOwnProperty.call(DESC, k)) return DESC[k];
+    var sum = summaryEs(k); if (sum) return sum;
     for (var i = 0; i < R.length; i++) if (R[i][0].test(k)) return text.replace(text.trim(), fix(k.replace(R[i][0], R[i][1])));
     return undefined;
   }
@@ -257,6 +277,9 @@
   });
   function start() {
     walk(document.body); title();
+    var sc = document.createElement("script"); sc.src = "/consumer/i18n-desc-es.js"; sc.async = true;
+    sc.onload = function () { if (window.MV_ES_DESC) { DESC = window.MV_ES_DESC; ES_VALUES = null; for (var x in DESC) { if (!ES_VALUES) isSpanish(""); ES_VALUES.add(DESC[x]); } walk(document.body); } };
+    document.head.appendChild(sc);
     mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(["href"]) });
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
