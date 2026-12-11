@@ -2054,7 +2054,8 @@
 
     function fmtMoney(amount, currency) {
         // P4-5: US dollars read as guests expect ("$1,012.50"); any other currency keeps the explicit code form ("6,600 MXN")
-        if (currency === "USD") return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+        // ES1: on the Spanish site "$" would read as pesos, so US dollars always show as "US$1,012.50"
+        if (currency === "USD") return (LANG_PREFIX === "/es" ? "US" : "") + new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
         return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount)} ${currency}`;
     }
 
@@ -4242,6 +4243,7 @@
             if (bookUrl) {
                 const book = el("a", "mv-btn mv-btn--primary mv-panel__book", "Book now"); book.id = "mvPanelBook"; book.href = bookUrl; book.rel = "noopener";
                 extra.appendChild(book);
+                extra.appendChild(el("div", "mv-panel__disclaimer", "Prices are in US dollars (USD). On the secure payment page you can choose to pay in your card's own currency, such as Mexican pesos or Canadian dollars."));   // CUR1
                 extra.appendChild(el("div", "mv-panel__disclaimer", d && wholeTotal(d) ? "Taxes (16% IVA and 5% lodging tax) are included in the totals above. You review the final total before paying." : "Taxes (16% IVA and 5% lodging tax) are added at checkout. You review the final total before paying."));
             }
         })();

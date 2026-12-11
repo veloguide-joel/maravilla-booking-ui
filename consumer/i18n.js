@@ -148,7 +148,9 @@
     // host card and price notes
     "13 years living in our sweet, magical town: Bucerías, Nayarit. Semi-retired and love to travel whenever we can!": "13 años viviendo en nuestro dulce y mágico pueblo: Bucerías, Nayarit. Semirretirados y nos encanta viajar siempre que podemos.",
     "Estimated direct-booking total. Final price confirmed at checkout. Quote only. Prices are calculated by the property management system; no inventory is held until a reservation is confirmed.": "Total estimado por reservar directo. El precio final se confirma al pagar. Solo es una cotización: las fechas no se apartan hasta que se confirma la reserva.",
-    "Bucerías, Nayarit, Mexico": "Bucerías, Nayarit, México"
+    "Bucerías, Nayarit, Mexico": "Bucerías, Nayarit, México",
+    "Prices are in US dollars (USD). On the secure payment page you can choose to pay in your card's own currency, such as Mexican pesos or Canadian dollars.": "Los precios están en dólares estadounidenses (USD). En la página de pago segura puedes elegir pagar en la moneda de tu tarjeta, por ejemplo en pesos mexicanos.",
+    "Prices are in US dollars.": "Los precios están en dólares estadounidenses (USD)."
   };
   var MONTHS = { January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio", July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre" };
   var month = function (m) { return MONTHS[m] || m; };
