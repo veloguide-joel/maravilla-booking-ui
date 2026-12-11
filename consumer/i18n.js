@@ -155,6 +155,9 @@
   // ---- patterns (whole trimmed text); $1… are the captured parts ----
   var R = [
     [/^Save (\d+%) vs Airbnb$/, "Ahorra $1 vs Airbnb"],
+    [/^Checking(?:\.\.\.|…)$/, "Revisando…"], [/^Checking availability… (\d+) of (\d+)$/, "Revisando disponibilidad… $1 de $2"],
+    [/^Available · from (.+)\/night(.*)$/, function (m, a, rest) { return "Disponible · desde " + a + "/noche" + rest.replace(" · some properties could not be checked", " · no pudimos revisar algunas propiedades"); }],
+    [/^(\d+) propert(?:y|ies) could not be checked — try again\.$/, "No pudimos revisar $1 propiedad(es); intenta de nuevo."],
     [/^(Studio|(\d+) BR) • ([\d.]+) Bath • (.+)$/, function (m, a, br, b, c) { return (br ? br + (br === "1" ? " rec." : " rec.") : "Estudio") + " • " + b + (b === "1" ? " baño" : " baños") + " • " + c; }],
     [/^★ ([\d.]+) on Airbnb$/, "★ $1 en Airbnb"], [/^★ New on Airbnb$/, "★ Nuevo en Airbnb"],
     [/^Show all photos \((\d+)\)$/, "Ver todas las fotos ($1)"],
@@ -180,7 +183,7 @@
     [/^(\d+) of (\d+) properties available for these dates\.$/, "$1 de $2 propiedades disponibles para estas fechas."],
     [/^(.+) · Airbnb guest review( \(translated by Airbnb\))?$/, function (m, a, t) { return a.replace(/Stayed a few nights/, "Se quedó algunas noches").replace(/Stayed over a week/, "Se quedó más de una semana").replace(/Stayed about a week/, "Se quedó cerca de una semana").replace(/Stayed with a pet/, "Viajó con mascota").replace(/Stayed with kids/, "Viajó con niños").replace(/Group trip/, "Viaje en grupo") + " · Reseña de huésped en Airbnb" + (t ? " (traducida por Airbnb)" : ""); }],
     [/^Available for these dates · checked (.+)$/, "Disponible para estas fechas · revisado $1"],
-    [/^(.+) direct total$/, "$1 total directo"], [/^(.+) direct price$/, "$1 precio directo"], [/^(.+) est\. direct total$/, "$1 total directo est."],
+    [/^(.+) direct total$/, "Total directo $1"], [/^(.+) direct price$/, "Precio directo $1"], [/^(.+) est\. direct total$/, "Total directo est. $1"],
     [/^Book Direct savings \((.+)\)$/, "Ahorro por reservar directo ($1)"], [/^Book Direct discount \((.+)\)$/, "Descuento por reservar directo ($1)"],
     [/^Direct total · (.+) · cleaning and taxes included$/, "Total directo · $1 · limpieza e impuestos incluidos"],
     [/^Estimated direct total · (.+)$/, "Total directo estimado · $1"], [/^Airbnb price · (.+)$/, "Precio en Airbnb · $1"],
