@@ -172,10 +172,11 @@
     [/^Direct total · (.+) · cleaning and taxes included$/, "Total directo · $1 · limpieza e impuestos incluidos"],
     [/^Estimated direct total · (.+)$/, "Total directo estimado · $1"], [/^Airbnb price · (.+)$/, "Precio en Airbnb · $1"],
     [/^This property sleeps up to (\d+) guests?\. Choose fewer guests above\.$/, "Esta propiedad es para máximo $1 huéspedes. Elige menos huéspedes arriba."],
-    [/^Together: (.+)$/, "Juntas: $1"]
+    [/^Together: (.+)$/, "Juntas: $1"],
+    [/^Saved \((\d+)\)$/, "Guardadas ($1)"]
   ];
   var missing = window.__mvMissing = new Set();
-  var SKIP = "script,style,noscript,code,[translate=no],.notranslate,.mv-review__quote,blockquote";
+  var SKIP = "script,style,noscript,code,[translate=no],.notranslate,.mv-brand,.mv-review__quote,blockquote";
   function tr(text) {
     var k = text.replace(/\s+/g, " ").trim();
     if (!k || !/[A-Za-z]{2}/.test(k)) return null;
