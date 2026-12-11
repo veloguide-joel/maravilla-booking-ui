@@ -3500,7 +3500,7 @@
     }
     // ---- MAP1: "Where you'll be" — area name, short description, map with an approximate circle ----
     // Leaflet (self-hosted, /consumer/vendor/leaflet) loads only when the section scrolls near the screen.
-    // Tiles: CARTO Voyager (OpenStreetMap data), attribution shown on the map.
+    // Tiles: OpenStreetMap's standard tiles (no key; attribution shown on the map as their policy asks).
     const AREA_TEXT = {
         town: "Bucerías is a relaxed beach town on the Bay of Banderas, about 30 minutes north of Puerto Vallarta airport, with a long sandy beach, cobblestone streets and plenty of local restaurants.",
         byBuilding: {} // filled per building once the owner has checked each line (key = name before " - ")
@@ -3524,9 +3524,9 @@
             if (!box.isConnected || box.dataset.drawn) return;
             box.dataset.drawn = "1";
             const map = L.map(box, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, minZoom: 11, maxZoom: 16, attributionControl: true });
-            L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-                subdomains: "abcd", maxZoom: 16,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 16,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
             }).addTo(map);
             const centre = L.latLng(area.lat, area.lng);
             map.fitBounds(centre.toBounds(area.radiusM * 2), { padding: [40, 40], maxZoom: 15 }); // a circle's own getBounds needs a view first
