@@ -6,6 +6,9 @@
     <title>Las Vueltas - Unit B (1 bedroom) – Book Direct in Bucerías | MiCasaDirect</title>
     <meta name="description" content="Las Vueltas - Unit B (1 bedroom) in Bucerías, Nayarit: Studio, 1 bath, sleeps 2. Book direct with the owners and save vs Airbnb.">
     <link rel="canonical" href="https://www.micasadirect.com/property/628394">
+    <link rel="alternate" hreflang="en" href="https://www.micasadirect.com/property/628394">
+    <link rel="alternate" hreflang="es" href="https://www.micasadirect.com/es/property/628394">
+    <link rel="alternate" hreflang="x-default" href="https://www.micasadirect.com/property/628394">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MiCasaDirect">
     <meta property="og:title" content="Las Vueltas - Unit B (1 bedroom) – Book Direct in Bucerías | MiCasaDirect">
@@ -19,6 +22,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/consumer/img/apple-touch-icon.png">
     <link rel="stylesheet" href="/consumer/site.css">
+    <script src="/consumer/i18n.js"></script>
 </head>
 <body>
 
@@ -1398,6 +1402,12 @@
 </style>
 
 <script>
+    // ES1: Spanish pages live under /es (consumer/i18n.js sets window.MV_PREFIX before this script). Routes below work on the
+    // path WITHOUT that prefix; every link this page builds puts it back.
+    const LANG_PREFIX = typeof window.MV_PREFIX === "string" && /^\/[a-z]{2}$/.test(window.MV_PREFIX) ? window.MV_PREFIX : "";
+    const HOME_PATH = LANG_PREFIX || "/";
+    const DATE_LOCALE = LANG_PREFIX === "/es" ? "es-MX" : "en-US";   // dates only; money stays in US format
+    const localPath = () => { const p = window.location.pathname; return LANG_PREFIX && (p === LANG_PREFIX || p.startsWith(LANG_PREFIX + "/")) ? (p.slice(LANG_PREFIX.length) || "/") : p; };
 (() => {
     const CONFIG = {
         defaultGuests: 2,
@@ -1696,7 +1706,7 @@
     };
     function fmtShort(iso) {
         const [y, m, d] = iso.split("-").map(Number);
-        return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(y, m - 1, d));
+        return new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", day: "numeric" }).format(new Date(y, m - 1, d));
     }
 
     const errState = (reason) => ({ status: "error", reason, nights: new Set(), ranges: [], from: null, to: null, checkedAt: null });
@@ -1799,7 +1809,7 @@
         } else if (state.status === "incomplete") {
             status.textContent = `${UI_TEXT.calIncomplete} · ${UI_TEXT.calBeyond}.`;
         } else {
-            status.textContent = `${UI_TEXT.calOk} · checked ${state.checkedAt ? new Date(state.checkedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "just now"} · ${UI_TEXT.calBeyond}.`;
+            status.textContent = `${UI_TEXT.calOk} · checked ${state.checkedAt ? new Date(state.checkedAt).toLocaleTimeString(DATE_LOCALE, { hour: "numeric", minute: "2-digit" }) : "just now"} · ${UI_TEXT.calBeyond}.`;
         }
         if (legend) legend.style.display = "";
 
@@ -2230,7 +2240,7 @@
                 r.breakdown.forEach((b) => line(`${b.label}: ${fmtMoney(b.total, r.currency)}`, "mv-quote__line"));
                 if (r.direct && r.direct.status === "estimate_unavailable") line("A Book Direct savings estimate is not available for this stay; the standard price above applies.", "mv-quote__note");
             }
-            line(`Checked ${r.checkedAt ? new Date(r.checkedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "just now"}. ${r.note || "Quote only — no inventory is held."}`, "mv-quote__note");
+            line(`Checked ${r.checkedAt ? new Date(r.checkedAt).toLocaleTimeString(DATE_LOCALE, { hour: "numeric", minute: "2-digit" }) : "just now"}. ${r.note || "Quote only — no inventory is held."}`, "mv-quote__note");
             return;
         }
         if (r.state === "unavailable") {
@@ -2493,7 +2503,7 @@
         const d = String(date.getDate()).padStart(2, "0");
         return `${y}-${m}-${d}`;
     };
-    const formatDisplayDate = (date) => new Intl.DateTimeFormat("en-US", {
+    const formatDisplayDate = (date) => new Intl.DateTimeFormat(DATE_LOCALE, {
         month: "short",
         day: "numeric"
     }).format(date);
@@ -2588,7 +2598,7 @@
                 btn.className = "mv-cal__day";
                 btn.textContent = String(day);
                 btn.dataset.date = toISODate(date);
-                const longDate = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(date);
+                const longDate = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(date);
                 const stateLabel = isDisabled ? (date < today ? ", past date" : ", too far ahead") : isStart ? ", check-in" : isEnd ? ", check-out" : inRange ? ", in selected stay" : "";
                 btn.setAttribute("aria-label", longDate + stateLabel);
                 if (isDisabled) { btn.classList.add("is-disabled"); btn.setAttribute("aria-disabled", "true"); }
@@ -2680,12 +2690,12 @@
         const nb = $("mvNavBook");
         if (nb) nb.addEventListener("click", (event) => {
             if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            if (window.location.pathname !== "/") return;
+            if (localPath() !== "/") return;
             event.preventDefault();
             go();
         });
-        if (window.location.pathname === "/" && window.location.hash === "#book") {
-            try { window.history.replaceState(window.history.state, "", "/" + window.location.search); } catch (_) { /* keep the hash */ }
+        if (localPath() === "/" && window.location.hash === "#book") {
+            try { window.history.replaceState(window.history.state, "", HOME_PATH + window.location.search); } catch (_) { /* keep the hash */ }
             window.setTimeout(go, 500);
         }
         hg.value = mg.value;
@@ -3027,7 +3037,7 @@
     // ---- UX7a: search card -> dedicated property page (UX1 routing; the legacy modal is no longer opened from cards) ----
     function heartLabel(name, saved) { return saved ? `Remove ${name} from saved` : `Save ${name}`; } // UX7b1: accessible name of the heart
     function propertyCardHref(p) {
-        return `/property/${encodeURIComponent(String(p.id))}${searchQueryString()}`;
+        return `${LANG_PREFIX}/property/${encodeURIComponent(String(p.id))}${searchQueryString()}`;
     }
     /** Keep card links current at the moment a native action (new tab, copy link, keyboard Enter) can read them. */
     function refreshCardLink(target) {
@@ -3040,7 +3050,7 @@
     // ---- FLEX1: flexible dates (month(s) + minimum stay -> homes with that many free nights in a row) ----
     let FLEX = null; // { nights, byId: Map(id -> [{from,to,nights}]) } while flexible results are shown
     const FLEX_NIGHTS = [3, 4, 5, 7, 10, 14];
-    const flexFmt = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+    const flexFmt = (iso) => new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
     const flexAdd = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
     function flexMarkup(p) {
         const list = FLEX && FLEX.byId.get(String(p.id));
@@ -3056,7 +3066,7 @@
         if (!toggle) return;
         const now = new Date();
         const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1)));
-        monthsBox.innerHTML = months.map((d) => `<button type="button" class="mv-flex__chip" aria-pressed="false" data-month="${d.toISOString().slice(0, 7)}">${new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(d)}</button>`).join("");
+        monthsBox.innerHTML = months.map((d) => `<button type="button" class="mv-flex__chip" aria-pressed="false" data-month="${d.toISOString().slice(0, 7)}">${new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", year: "numeric", timeZone: "UTC" }).format(d)}</button>`).join("");
         nightsBox.innerHTML = FLEX_NIGHTS.map((n) => `<button type="button" class="mv-flex__chip" aria-pressed="false" data-nights="${n}">${n} nights</button>`).join("");
         const picked = (box) => [...box.querySelectorAll('[aria-pressed="true"]')];
         const ready = () => { go.disabled = !picked(monthsBox).length || !picked(nightsBox).length; };
@@ -3136,7 +3146,7 @@
             el.innerHTML = v.html; el.hidden = false;
         } catch (_) {}
     }
-    const splitFmt = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
+    const splitFmt = (iso) => new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
     function splitPartTotal(r) {
         if (!r || r.state !== "quoted") return null;
         const d = r.direct && r.direct.status === "estimated" ? r.direct : null;
@@ -3183,7 +3193,7 @@
         const prop = (id) => PROPERTIES.find((p) => String(p.id) === String(id));
         const part = (x, n, price) => {
             const p = prop(x.listingId); const name = p ? p.name : `Home ${x.listingId}`;
-            const href = `/property/${encodeURIComponent(String(x.listingId))}?checkin=${x.from}&checkout=${x.to}&guests=${guests}`;
+            const href = `${LANG_PREFIX}/property/${encodeURIComponent(String(x.listingId))}?checkin=${x.from}&checkout=${x.to}&guests=${guests}`;
             const src = thumb(x.listingId);
             return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" decoding="async">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
                 <span>${esc(splitFmt(x.from))} → ${esc(splitFmt(x.to))} · ${x.nights} night${x.nights === 1 ? "" : "s"}</span>
@@ -3298,7 +3308,7 @@
     // view instead of replacing it with "Loading…"/"Property not found" — otherwise Google sees a soft 404.
     const PRERENDER = (() => {
         const st = $propertyView && $propertyView.querySelector(".mv-prop__static");
-        const m = /^\/property\/([1-9]\d{0,11})\/?$/.exec(window.location.pathname);
+        const m = /^\/property\/([1-9]\d{0,11})\/?$/.exec(localPath());
         return st && m ? { id: Number(m[1]), html: $propertyView.innerHTML, title: document.title } : null;
     })();
     const $app = document.getElementById("mv-app");
@@ -3357,14 +3367,14 @@
         if ($checkinInput.value && $checkoutInput.value) { q.set("checkin", $checkinInput.value); q.set("checkout", $checkoutInput.value); }
         if (!guestsParamInvalid) q.set("guests", $("mvGuests").value); // an unusable link value is never passed on as verified
         const qs = q.toString();
-        return "/" + (qs ? `?${qs}` : "");
+        return HOME_PATH + (qs ? `?${qs}` : "");
     }
     function syncBackLink() { const a = $("mvPropBack"); if (a) a.href = backToResultsHref(); }
     // ---- UX7b1: the results URL always states the committed search (replaceState only; never a new entry) ----
     function syncSearchUrl(force = false) {
-        if (routeView !== "search" || parsePropertyRoute(window.location.pathname) !== null) return;
+        if (routeView !== "search" || parsePropertyRoute(localPath()) !== null) return;
         if (!force && !window.location.search) return; // a plain "/" makes no claim about dates; leave it as it is
-        const want = "/" + searchQueryString({ visibleGuests: true });
+        const want = HOME_PATH + searchQueryString({ visibleGuests: true });
         if (window.location.pathname + window.location.search !== want) history.replaceState(history.state, "", want);
     }
     const GUESTS_CHANGED_NOTICE = "Guests changed. Check availability to update results.";
@@ -4047,7 +4057,7 @@
     // steps 2 and 3 run during the single pricing request, which works out the Airbnb price and the discount.
     const PANEL_STEPS = ["Checking availability…", "Comparing with the Airbnb price…", "Applying your Book Direct discount…"];
     const PANEL_STEP_MS = 850;   // how long step 2 shows before step 3, only while the price is still on its way
-    const fmtLongDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(y, m - 1, d)); };
+    const fmtLongDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Intl.DateTimeFormat(DATE_LOCALE, { month: "short", day: "numeric", year: "numeric" }).format(new Date(y, m - 1, d)); };
     const panelLive = () => routeView === "property";
     /** UX5: commit a new guest count from the panel. Same committed state as dates (the shared search input), URL via
      *  replaceState, then the panel is rebuilt: the old price disappears at once and the existing UX3 pipeline re-runs.
@@ -4199,7 +4209,7 @@
                 top.appendChild(price);
                 live.append(top, el("div", "mv-panel__sub", `Total · ${nights} · ${fmtMoney(r.nightlyAverage, r.currency)}/night`));
             }
-            statusBox.appendChild(el("div", "mv-panel__status mv-panel__status--ok", `Available for these dates · checked ${r.checkedAt && !Number.isNaN(Date.parse(r.checkedAt)) ? new Date(r.checkedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "just now"}`));
+            statusBox.appendChild(el("div", "mv-panel__status mv-panel__status--ok", `Available for these dates · checked ${r.checkedAt && !Number.isNaN(Date.parse(r.checkedAt)) ? new Date(r.checkedAt).toLocaleTimeString(DATE_LOCALE, { hour: "numeric", minute: "2-digit" }) : "just now"}`));
             // Breakdown (server lines), then the D4 figures exactly as the server sent them.
             const rows = el("dl", "mv-panel__rows"); rows.id = "mvPanelRows";
             const row = (k, val, cls) => { const w = el("div", `mv-panel__row ${cls || ""}`.trim()); w.append(el("dt", "", k), el("dd", "", val)); rows.appendChild(w); };
@@ -4248,7 +4258,7 @@
     }
     /** Render whatever the current location asks for. Safe to call repeatedly (boot, listings loaded, popstate). */
     function renderRoute() {
-        const id = parsePropertyRoute(window.location.pathname);
+        const id = parsePropertyRoute(localPath());
         closeGallery({ restoreFocus: false }); // UX2b: a route change / re-render replaces the gallery the viewer belongs to
         panelSeq += 1; // UX3: any in-flight panel check belongs to the previous render and is discarded
         closeDateEditor({ restoreFocus: false }); // UX4b: the editor belongs to the view being replaced; its pending answers are dropped
@@ -4260,7 +4270,7 @@
     let routeQueryApplied = false;
     function applyRouteFromLocation({ focusTitle = false } = {}) {
         routeSeq += 1;
-        const id = parsePropertyRoute(window.location.pathname);
+        const id = parsePropertyRoute(localPath());
         if (id !== null && !routeQueryApplied) { routeQueryApplied = true; applyRouteQuery(parseRouteQuery(window.location.search)); }
         focusTitlePending = focusTitle && id !== null;
         renderRoute();
@@ -4289,7 +4299,7 @@
     updateSavedCount(false);
     // UX7b1: a results URL that states a search (e.g. after a refresh) initialises the inputs at load only (never on a
     // later Back/Forward, which must not overwrite newer committed values); no search request is made.
-    if (parsePropertyRoute(window.location.pathname) === null && window.location.search) {
+    if (parsePropertyRoute(localPath()) === null && window.location.search) {
         applyRouteQuery(parseRouteQuery(window.location.search));
         guestsParamInvalid = false; guestsParamRaw = null; // the results form shows (and searches with) its visible guest count
         syncSearchUrl(true);
