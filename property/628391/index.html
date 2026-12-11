@@ -3503,7 +3503,16 @@
     // Tiles: OpenStreetMap's standard tiles (no key; attribution shown on the map as their policy asks).
     const AREA_TEXT = {
         town: "Bucerías is a relaxed beach town on the Bay of Banderas, about 30 minutes north of Puerto Vallarta airport, with a long sandy beach, cobblestone streets and plenty of local restaurants.",
-        byBuilding: {} // filled per building once the owner has checked each line (key = name before " - ")
+        // Owner's lines, 2026-12-11 (key = name before " - "). Hacienda 5 de Mayo: none yet (town line only).
+        byBuilding: {
+            "Cuatro Estaciones": "In the heart of Bucerías\u2019 Upper East Side.",
+            "Casa Phemilia": "One block from the best places to eat on Calle 5 de Mayo.",
+            "Vista Victoria": "A 10-minute walk straight down to the beach.",
+            "360 Views": "A 10-minute walk straight down to the beach.",
+            "Las Vueltas": "Two blocks from the beach.",
+            "Casa Victoria": "Two blocks from the beach.",
+            "Casita Adelaide": "On the south end of Bucerías, a short walk to the beach."
+        }
     };
     const WHERE_NOTE = "The exact address and directions are sent after you book.";
     let leafletLoading = null;
