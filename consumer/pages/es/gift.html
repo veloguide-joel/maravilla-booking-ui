@@ -128,7 +128,7 @@
         var v = { name: g("name", 120), email: g("email", 254), website: g("website", 200) };
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return say("Escribe un correo electrónico válido.");
         if (!base) return fallback();
-        var body = { email: v.email }; if (v.name) body.name = v.name; if (v.website) body.website = v.website;
+        var body = { email: v.email, lang: "es" }; if (v.name) body.name = v.name; if (v.website) body.website = v.website;
         busy = true; btn.disabled = true; btn.textContent = "Enviando…"; note.hidden = true;
         fetch(base + "/api/gift/signup", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(body) })
             .then(function (r) {

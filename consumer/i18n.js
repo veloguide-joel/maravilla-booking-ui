@@ -252,6 +252,7 @@
     else if (h.indexOf("/#") === 0 || h.indexOf("/?") === 0) a.setAttribute("href", "/es" + h.slice(1));
     else if (/^\/property\/\d/.test(h)) a.setAttribute("href", "/es" + h);
     else if (ES_PAGES[h.split(/[?#]/)[0]]) a.setAttribute("href", "/es" + h);
+    else if (h === "/manage") a.setAttribute("href", "/manage?lang=es");                     // ES3: Manage booking opens in Spanish
   }
   function walk(root) {
     if (root.nodeType === 3) { textNode(root); return; }

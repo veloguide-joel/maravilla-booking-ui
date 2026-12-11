@@ -17,7 +17,7 @@
         var HOSTS = { "micasadirect.com": "https://book.micasadirect.com", "www.micasadirect.com": "https://book.micasadirect.com",
             "maravilla-booking-ui-git-mcd-catalog-joel-goralskis-projects.vercel.app": "https://maravilla-smoobu-proxy-git-e7-test-joel-goralskis-projects.vercel.app" };
         var base = Object.prototype.hasOwnProperty.call(HOSTS, window.location.hostname) ? HOSTS[window.location.hostname] : "https://book.micasadirect.com";
-        window.location.replace(base + "/manage.html");
+        window.location.replace(base + "/manage.html" + window.location.search + window.location.hash);   // ES3: keeps ?lang=es
     })();
     </script>
 </head>
