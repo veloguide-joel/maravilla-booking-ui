@@ -2058,7 +2058,7 @@
     function fmtMoney(amount, currency) {
         // P4-5: US dollars read as guests expect ("$1,012.50"); any other currency keeps the explicit code form ("6,600 MXN")
         // ES1: on the Spanish site "$" would read as pesos, so US dollars always show as "US$1,012.50"
-        if (currency === "USD") return (LANG_PREFIX === "/es" ? "US" : "") + new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+        if (currency === "USD") return (typeof LANG_PREFIX !== "undefined" && LANG_PREFIX === "/es" ? "US" : "") + new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
         return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(amount)} ${currency}`;
     }
 
