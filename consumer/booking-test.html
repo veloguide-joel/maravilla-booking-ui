@@ -2454,7 +2454,7 @@
     // (calendar/quote) stays authoritative; Hostaway's observed ~366-day closure is
     // NOT a business rule, so the horizon is one clearly named, editable value.
     const CALENDAR_POLICY = Object.freeze({
-        maxAdvanceDays: 365,   // how far ahead guests may pick dates (navigation + selectable days)
+        maxAdvanceDays: 730,   // how far ahead guests may pick dates (navigation + selectable days) — two years, so 2028 is bookable
         maxStayNights: 90,     // backend-supported maximum stay (STAY_TOO_LONG above this)
         visibleMonths: 2
     });
