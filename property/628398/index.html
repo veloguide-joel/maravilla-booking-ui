@@ -1140,6 +1140,12 @@
     .mv-host__actions{ display:flex; flex-wrap:wrap; gap:10px; } .mv-host__actions a{ text-decoration:none; display:inline-block; }
     @media (max-width: 760px){ .mv-host{ grid-template-columns: 1fr; gap:16px; } }
     .mv-prop__h2{ font-size: 20px; font-weight: 750; margin: 0 0 16px; line-height: 1.25; }
+    .mv-where__name{ font-weight: 650; margin: 0 0 12px; }
+    .mv-where__map{ height: 340px; border-radius: 14px; overflow: hidden; background: #eef1f3; margin: 0 0 14px; z-index: 0; position: relative; }
+    .mv-where__map--failed{ display: flex; align-items: center; justify-content: center; font-size: 14px; opacity: .75; }
+    .mv-where__desc{ margin: 0 0 10px; line-height: 1.5; max-width: 70ch; }
+    .mv-where__note{ font-size: 13px; opacity: .75; margin: 0 0 6px; }
+    @media (max-width: 600px){ .mv-where__map{ height: 260px; } }
     .mv-amen{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
     .mv-amen__item{ display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; min-width: 0; }
     .mv-amen.is-collapsed .mv-amen__item:nth-child(n+11){ display: none; }
@@ -1506,6 +1512,14 @@
         }
         return out;
     }
+    // MAP1: the feed's area is a grid-cell centre + radius (never the home's point). Bounds = Bahía de Banderas.
+    function publicArea(a) {
+        if (!a || typeof a !== "object") return null;
+        const { lat, lng, radiusM } = a;
+        if (![lat, lng, radiusM].every((v) => typeof v === "number" && Number.isFinite(v))) return null;
+        if (lat < 20.55 || lat > 20.95 || lng < -105.55 || lng > -105.15 || radiusM < 100 || radiusM > 3000) return null;
+        return { lat, lng, radiusM };
+    }
     // Validate one listing from the API. Anything unusable is skipped, never invented.
     function toProperty(l) {
         if (!l || typeof l !== "object") return null;
@@ -1534,7 +1548,8 @@
             beds: Number.isInteger(l.beds) && l.beds > 0 && l.beds <= 50 ? l.beds : null,
             amenities: cleanAmenities(l.amenities),
             checkInFrom: hhmm(l.checkInFrom),
-            checkOutBy: hhmm(l.checkOutBy)
+            checkOutBy: hhmm(l.checkOutBy),
+            area: publicArea(l.area) // MAP1: coarse circle from the feed; null = no map
         };
     }
 
@@ -3483,6 +3498,62 @@
         wrap.append(card, text); sec.appendChild(wrap);
         return sec;
     }
+    // ---- MAP1: "Where you'll be" — area name, short description, map with an approximate circle ----
+    // Leaflet (self-hosted, /consumer/vendor/leaflet) loads only when the section scrolls near the screen.
+    // Tiles: CARTO Voyager (OpenStreetMap data), attribution shown on the map.
+    const AREA_TEXT = {
+        town: "Bucerías is a relaxed beach town on the Bay of Banderas, about 30 minutes north of Puerto Vallarta airport, with a long sandy beach, cobblestone streets and plenty of local restaurants.",
+        byBuilding: {} // filled per building once the owner has checked each line (key = name before " - ")
+    };
+    const WHERE_NOTE = "The exact address and directions are sent after you book.";
+    let leafletLoading = null;
+    function loadLeaflet() {
+        if (window.L) return Promise.resolve(window.L);
+        if (leafletLoading) return leafletLoading;
+        leafletLoading = new Promise((resolve, reject) => {
+            const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/consumer/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
+            const js = document.createElement("script"); js.src = "/consumer/vendor/leaflet/leaflet.js"; js.async = true;
+            js.onload = () => (window.L ? resolve(window.L) : reject(new Error("leaflet")));
+            js.onerror = () => { leafletLoading = null; reject(new Error("leaflet")); };
+            document.head.appendChild(js);
+        });
+        return leafletLoading;
+    }
+    function drawAreaMap(box, area) {
+        loadLeaflet().then((L) => {
+            if (!box.isConnected || box.dataset.drawn) return;
+            box.dataset.drawn = "1";
+            const map = L.map(box, { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, minZoom: 11, maxZoom: 16, attributionControl: true });
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+                subdomains: "abcd", maxZoom: 16,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+            }).addTo(map);
+            const c = L.circle([area.lat, area.lng], { radius: area.radiusM, color: "#e0565b", weight: 2, fillColor: "#e0565b", fillOpacity: 0.18 }).addTo(map);
+            map.fitBounds(c.getBounds(), { padding: [40, 40], maxZoom: 15 });
+        }).catch(() => { box.classList.add("mv-where__map--failed"); box.textContent = "The map could not be loaded."; });
+    }
+    function buildWhere(p) {
+        const sec = propSection("mvPropWhere", "Where you\u2019ll be");
+        const name = document.createElement("p"); name.className = "mv-where__name"; name.id = "mvWhereName";
+        name.textContent = [p.city || "Bucerías", "Nayarit, Mexico"].join(", ");
+        sec.appendChild(name);
+        if (p.area) {
+            const box = document.createElement("div"); box.className = "mv-where__map"; box.id = "mvWhereMap";
+            box.setAttribute("role", "img"); box.setAttribute("aria-label", `Map showing the approximate area of ${p.name}`);
+            sec.appendChild(box);
+            const go = () => drawAreaMap(box, p.area);
+            if ("IntersectionObserver" in window) {
+                const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: "300px" });
+                io.observe(box);
+            } else go();
+        }
+        const building = String(p.name).split(/\s+[-\u2013]\s+/)[0];
+        const local = AREA_TEXT.byBuilding[building];
+        if (local) { const d = document.createElement("p"); d.className = "mv-where__desc"; d.id = "mvWhereLocal"; d.textContent = local; sec.appendChild(d); }
+        const town = document.createElement("p"); town.className = "mv-where__desc"; town.id = "mvWhereTown"; town.textContent = AREA_TEXT.town; sec.appendChild(town);
+        const note = document.createElement("p"); note.className = "mv-where__note"; note.id = "mvWhereNote"; note.textContent = WHERE_NOTE; sec.appendChild(note);
+        return sec;
+    }
     function buildAmenities(p) {
         const list = p.amenities, n = list.length;
         const sec = propSection("mvPropAmenities", "Amenities");
@@ -3756,6 +3827,7 @@
         if (p.amenities.length) main.appendChild(buildAmenities(p));
         const practical = buildPractical(p);
         if (practical) main.appendChild(practical);
+        main.appendChild(buildWhere(p)); // MAP1
         main.appendChild(buildHost(p)); // H3
         aside.appendChild(buildBookingPanel(p)); // UX3 (replaces the UX1/UX2c request line + "opens soon" card)
         document.title = `${p.name} – Book Direct in Bucerías | MiCasaDirect`; // SEO1: same as the prerendered title
