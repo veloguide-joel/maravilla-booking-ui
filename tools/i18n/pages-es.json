@@ -13,7 +13,8 @@
   ">List your property</a>": ">Anuncia tu propiedad</a>",
   "aria-label=\"Main\"": "aria-label=\"Principal\"",
   "MiCasaDirect · Bucerías, Nayarit, Mexico · <a href=\"/contact\">Contact us</a> · <a href=\"/\">See available stays</a>": "MiCasaDirect · Bucerías, Nayarit, México · <a href=\"/contact\">Contáctanos</a> · <a href=\"/\">Ver estancias disponibles</a>",
-  "content=\"MiCasaDirect: book your Bucerías stay direct and save up to 20% vs Airbnb\"": "content=\"MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb\""
+  "content=\"MiCasaDirect: book your Bucerías stay direct and save up to 20% vs Airbnb\"": "content=\"MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb\"",
+  "href=\"/manage\"": "href=\"/manage?lang=es\""
  },
  "pages": {
   "contact": {
@@ -120,7 +121,8 @@
     "say(\"Please enter a valid email address.\")": "say(\"Escribe un correo electrónico válido.\")",
     "btn.textContent = \"Sending…\";": "btn.textContent = \"Enviando…\";",
     "say(\"Too many requests just now. Please try again in an hour, or write to info@micasadirect.com.\")": "say(\"Demasiadas solicitudes en este momento. Intenta de nuevo en una hora o escríbenos a info@micasadirect.com.\")",
-    "say(\"Please check your email address and try again.\")": "say(\"Revisa tu correo electrónico e intenta de nuevo.\")"
+    "say(\"Please check your email address and try again.\")": "say(\"Revisa tu correo electrónico e intenta de nuevo.\")",
+    "var body = { email: v.email };": "var body = { email: v.email, lang: \"es\" };"
    }
   },
   "hosts": {
