@@ -545,6 +545,8 @@
     .mv-split__part img{ width: 84px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }
     .mv-split__part strong{ display: block; font-size: 14px; }
     .mv-split__part span{ display: block; font-size: 13px; opacity: .85; }
+    .mv-split__both{ display: inline-block; margin-left: 12px; margin-top: 6px; text-decoration: none; }
+    .mv-split__see{ font-size: 13px; }
     .mv-split__part a{ display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: #0A78A6; }
     .mv-split__total{ margin-top: 8px; font-size: 14px; }
     /* FLEX1: flexible dates */
@@ -2472,7 +2474,7 @@
     // (calendar/quote) stays authoritative; Hostaway's observed ~366-day closure is
     // NOT a business rule, so the horizon is one clearly named, editable value.
     const CALENDAR_POLICY = Object.freeze({
-        maxAdvanceDays: 365,   // how far ahead guests may pick dates (navigation + selectable days)
+        maxAdvanceDays: 730,   // how far ahead guests may pick dates (navigation + selectable days) — two years, so 2028 is bookable
         maxStayNights: 90,     // backend-supported maximum stay (STAY_TOO_LONG above this)
         visibleMonths: 2
     });
@@ -3186,13 +3188,17 @@
             return `<div class="mv-split__part">${src ? `<img src="${esc(src)}" alt="" decoding="async">` : ""}<div><strong class="notranslate" translate="no">${esc(name)}</strong>
                 <span>${esc(splitFmt(x.from))} → ${esc(splitFmt(x.to))} · ${x.nights} night${x.nights === 1 ? "" : "s"}</span>
                 <span>${esc(fmtMoney(price.amount, price.currency))} direct total</span>
-                <a href="${esc(href)}" target="_blank" rel="noopener" data-split="${esc(`${n}|${x.listingId}|${checkIn}|${checkOut}|${guests}`)}">Book part ${n} →</a></div></div>`;
+                <a class="mv-split__see" href="${esc(href)}" target="_blank" rel="noopener">See this home</a></div></div>`;
         };
+        // SPLIT2: one checkout for the pair (split.html on the booking system): both homes priced, one form, both held while paying
+        const bothHref = (pr) => CHECKOUT_BASE && pr.first.to === pr.second.from
+            ? `${CHECKOUT_BASE}/split.html?${new URLSearchParams({ a: String(pr.first.listingId), b: String(pr.second.listingId), from: pr.first.from, mid: pr.first.to, to: pr.second.to, guests: String(guests) }).toString()}` : null;
         const splitKey = `${checkIn}|${checkOut}|${guests}`;
         $split.innerHTML = `<h2>Split your stay</h2>
-            <p>No single home is free for all ${data.nights} nights, but these pairs are: stay in one home, then move to another. Each part is booked separately, with its own cleaning fee. Each link opens in a new tab, so this list stays here: book part 1, then come back for part 2.</p>
+            <p>No single home is free for all ${data.nights} nights, but these pairs are: stay in one home, then move to another. Book both homes in one go: one form, both homes held for you while you pay. Each home is its own booking, with its own cleaning fee and terms.</p>
             ${good.map(({ pr, a, b }) => `<div class="mv-split__pair"><div class="mv-split__parts">${part(pr.first, 1, a)}${part(pr.second, 2, b)}</div>
-                <div class="mv-split__total">Together: <strong>${esc(fmtMoney(a.amount + b.amount, a.currency))}</strong>${a.taxed && b.taxed ? " · cleaning and taxes included" : ""}</div></div>`).join("")}`;
+                <div class="mv-split__total">Together: <strong>${esc(fmtMoney(a.amount + b.amount, a.currency))}</strong>${a.taxed && b.taxed ? " · cleaning and taxes included" : ""}
+                ${bothHref(pr) ? `<a class="mv-btn mv-btn--primary mv-split__both" href="${esc(bothHref(pr))}" data-split="${esc(`1|${pr.first.listingId}|${checkIn}|${checkOut}|${guests}`)}">Book both homes →</a>` : ""}</div></div>`).join("")}`;
         rememberSplits(splitKey, $split.innerHTML);
         splitEvent({ event: "split_shown", from: checkIn, to: checkOut, guests: Number(guests), pairs: good.length });
     }
