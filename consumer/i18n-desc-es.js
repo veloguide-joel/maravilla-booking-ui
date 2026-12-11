@@ -40,7 +40,7 @@ window.MV_ES_DESC = {
   "As a south facing unit, spending time on your balcony may be limited based on your comfort level.": "Como el departamento da al sur, el tiempo que pases en el balcón puede depender de qué tanto calor aguantes.",
   "The rates for these studio units is representative of this, however the value is more than there - the pool / palapa area if FANTASTIC, and great for hanging out around all day.":
     "El precio de estos estudios lo toma en cuenta, pero valen mucho más: el área de alberca y palapa es FANTÁSTICA y perfecta para pasar ahí todo el día.",
-  "Unit #S12, is the cutest studio unit - everything you need!": "El Unit #S12 es el estudio más lindo, ¡con todo lo que necesitas!",
+  "Unit #S12, is the cutest studio unit - everything you need!": "¡El #S12 es el estudio más lindo, con todo lo que necesitas!",
   "This 2 bed/2 bath unit is the only one on the property with access to the pool. This unit is spacious and private with the a lovely outdoor space (including a small dipping pool).":
     "Este departamento de 2 recámaras y 2 baños es el único de la propiedad con acceso a la alberca. Es amplio y privado, con un espacio exterior precioso (incluye una pequeña alberca para refrescarse).",
   "The unit is full appointed with a full kitchen, including an oven/stove. Both bedrooms have air conditioning units. Room to hang out, a desk to do work and loungers to hang out by the pool.":

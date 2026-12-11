@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conoce al equipo · MiCasaDirect</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MiCasaDirect">
+    <meta property="og:title" content="Conoce al equipo · MiCasaDirect">
+    <meta property="og:description" content="Las personas que son dueñas de las casas de MiCasaDirect en Bucerías, México, y las cuidan.">
+    <meta property="og:image" content="https://www.micasadirect.com/consumer/img/share-1200x630.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://www.micasadirect.com/es/about/team">
+    <meta name="description" content="Las personas detrás de MiCasaDirect en Bucerías.">
+    <link rel="icon" type="image/svg+xml" href="/consumer/img/icon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/consumer/img/icon-96.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/consumer/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/consumer/site.css">
+    <link rel="alternate" hreflang="en" href="https://www.micasadirect.com/about/team">
+    <link rel="alternate" hreflang="es" href="https://www.micasadirect.com/es/about/team">
+    <link rel="alternate" hreflang="x-default" href="https://www.micasadirect.com/about/team">
+    <script src="/consumer/i18n.js"></script>
+</head>
+<body class="mv-page">
+<header class="mv-top">
+    <a class="mv-brand" href="/es" aria-label="MiCasaDirect de maraVilla Nayarit, inicio">
+        <img class="mv-brand__mark" src="/consumer/img/logo-mark.svg" width="60" height="35" alt="">
+        <span class="mv-brand__text"><span class="mv-brand__name">MiCasa<span>Direct</span></span><span class="mv-brand__by">de <b>maraVilla</b> Nayarit</span></span>
+    </a>
+    <nav class="mv-nav" aria-label="Principal">
+        <a href="/es#book"><span class="mv-nav__book">Reserva</span> estancias</a>
+        <details class="mv-nav__menu"><summary>Guías locales</summary><div class="mv-nav__list"><a href="/es/guides/bucerias">Guía de Bucerías</a></div></details>
+        <details class="mv-nav__menu"><summary>Nosotros</summary><div class="mv-nav__list"><a href="/es/about/why-micasadirect">Por qué MiCasaDirect</a><a href="/es/about/team" aria-current="page">Conoce al equipo</a></div></details>
+        <a href="/manage">Mi reserva</a>
+        <a href="/es/contact">Contacto</a>
+        <a class="mv-nav__host" href="/es/hosts">Anuncia tu propiedad</a>
+    </nav>
+</header>
+<main class="mv-doc">
+    <h1>Conoce al equipo</h1>
+    <p class="mv-doc__lead">MiCasaDirect lo manejan las personas que son dueñas de las casas y las cuidan. Cuando nos escribes, te contesta uno de nosotros.</p>
+    <div class="mv-team">
+        <img src="/consumer/img/host-384.webp" width="120" height="120" alt="Jillian y Joel">
+        <div>
+            <h2>Jillian</h2>
+            <p class="mv-team__role">Anfitriona · Superanfitriona en Airbnb</p>
+            <p>13 años viviendo en nuestro dulce y mágico pueblo: Bucerías, Nayarit. ¡Semirretirados y nos encanta viajar siempre que podemos!</p>
+            <h2>Joel</h2>
+            <p class="mv-team__role">Coanfitrión · también conocido como the Accidental Retiree</p>
+            <p>Joel trabaja junto con Jillian en las casas y en MiCasaDirect.</p>
+        </div>
+    </div>
+    <!-- Owner 2026-11-30: Joel's video. Nothing loads from YouTube until the guest presses play. -->
+    <figure class="mv-tvid">
+        <button class="mv-tvid__play" type="button" data-video="aRB6_-LCLTo" aria-label="Reproducir video: conoce a Joel, the Accidental Retiree">
+            <img src="https://i.ytimg.com/vi/aRB6_-LCLTo/hqdefault.jpg" width="480" height="360" alt="" referrerpolicy="no-referrer">
+            <span class="mv-tvid__icon" aria-hidden="true"></span>
+        </button>
+        <figcaption>Conoce a Joel, the Accidental Retiree (video en inglés). <a href="https://youtu.be/aRB6_-LCLTo" target="_blank" rel="noopener">Ver en YouTube</a></figcaption>
+    </figure>
+    <p class="mv-doc__note">El estatus de Superanfitriona viene del perfil de anfitriona de Jillian en Airbnb, a noviembre de 2026.</p>
+    <p>¿Tienes una pregunta antes de reservar? <a href="/es/contact">Escríbenos</a>. Normalmente respondemos en menos de una hora.</p>
+    <p class="mv-foot">MiCasaDirect · Bucerías, Nayarit, México · <a href="/es/contact">Contáctanos</a> · <a href="/es">Ver estancias disponibles</a></p>
+</main>
+<script>
+    // Click-to-play: swap the still for the player only when asked (privacy-enhanced YouTube domain).
+    document.querySelectorAll(".mv-tvid__play").forEach(function (b) {
+        b.addEventListener("click", function () {
+            var id = b.getAttribute("data-video");
+            if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+            var f = document.createElement("iframe");
+            f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+            f.title = "Meet Joel, the Accidental Retiree";
+            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.allowFullscreen = true;
+            f.className = "mv-tvid__frame";
+            b.replaceWith(f);
+            f.focus();
+        });
+    });
+</script>
+</body>
+</html>

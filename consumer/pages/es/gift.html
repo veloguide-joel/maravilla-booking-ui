@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vale de regalo de US$50 para tu estancia en Bucerías | MiCasaDirect</title>
+    <!-- GV1 gift voucher sign-up. The form asks the booking system (POST /api/gift/signup) to issue the visitor's voucher and email it. -->
+    <link rel="canonical" href="https://www.micasadirect.com/es/gift">
+    <meta name="description" content="Regístrate y te enviamos por correo un vale de regalo de US$50 para tu estancia en una de nuestras rentas vacacionales en Bucerías, además del ahorro por reservar directo. Para estancias que empiecen a más tardar el 31 de diciembre de 2027.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MiCasaDirect">
+    <meta property="og:title" content="US$50 de descuento en tu estancia en Bucerías · MiCasaDirect">
+    <meta property="og:description" content="Regístrate y recibe tu vale de regalo de US$50. Se suma al ahorro por reservar directo.">
+    <meta property="og:image" content="https://www.micasadirect.com/consumer/img/share-1200x630.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://www.micasadirect.com/es/gift">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="/consumer/img/icon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/consumer/img/icon-96.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/consumer/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/consumer/site.css">
+    <link rel="alternate" hreflang="en" href="https://www.micasadirect.com/gift">
+    <link rel="alternate" hreflang="es" href="https://www.micasadirect.com/es/gift">
+    <link rel="alternate" hreflang="x-default" href="https://www.micasadirect.com/gift">
+    <script src="/consumer/i18n.js"></script>
+    <link rel="stylesheet" href="/consumer/hosts.css">
+    <style>
+        .gv-code { display: inline-block; font-weight: 700; letter-spacing: 1px; background: #f2f7f8; border: 2px dashed #1aa3a3; border-radius: 8px; padding: 4px 10px; }
+        .gv-rules { margin: 0; padding-left: 1.2em; }
+        .gv-rules li { margin: 6px 0; }
+        .gv-amount { font-size: clamp(3rem, 9vw, 5rem); font-weight: 800; line-height: 1; margin: 4px 0 8px; color: #1aa3a3; }
+    </style>
+</head>
+<body class="mv-page hs">
+<header class="mv-top">
+    <a class="mv-brand" href="/es" aria-label="MiCasaDirect de maraVilla Nayarit, inicio">
+        <img class="mv-brand__mark" src="/consumer/img/logo-mark.svg" width="60" height="35" alt="">
+        <span class="mv-brand__text"><span class="mv-brand__name">MiCasa<span>Direct</span></span><span class="mv-brand__by">de <b>maraVilla</b> Nayarit</span></span>
+    </a>
+    <nav class="mv-nav" aria-label="Vale de regalo">
+        <a href="/es">Busca una estancia</a>
+        <a href="/es/guides/bucerias">Guía de Bucerías</a>
+        <a class="hs-btn hs-btn--small" href="#join">Quiero mi vale</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hs-hero">
+        <div class="hs-hero__text">
+            <p class="hs-eyebrow">Un regalo de Joel y Jillian</p>
+            <p class="gv-amount">US$50 de descuento</p>
+            <h1>en tu estancia en Bucerías.</h1>
+            <p class="hs-lead">Regístrate y te enviamos por correo un vale de regalo personal para cualquiera de nuestras 28 casas en Bucerías. Se suma al ahorro por reservar directo, así que ahorras más que reservando la misma casa en Airbnb. Úsalo en cualquier estancia que empiece a más tardar el 31 de diciembre de 2027.</p>
+            <a class="hs-btn" href="#join">Quiero mi vale de US$50</a>
+            <p class="hs-small">Gratis. Un vale por persona. No te suscribimos a ningún boletín.</p>
+        </div>
+        <picture class="hs-hero__img">
+            <source type="image/webp" srcset="/consumer/img/hero-pool-800.webp 800w, /consumer/img/hero-pool-1400.webp 1400w" sizes="(max-width: 860px) 100vw, 50vw">
+            <img src="/consumer/img/hero-pool-1600.jpg" width="1600" height="899" alt="Alberca en el patio de una de nuestras rentas vacacionales en Bucerías">
+        </picture>
+    </section>
+
+    <section id="join" class="hs-join">
+        <h2>Recibe tu vale</h2>
+        <p id="hs-join-intro">Escribe tu correo y te enviamos tu código de inmediato.</p>
+        <form id="hs-form" class="hs-form" novalidate>
+            <label>Tu nombre (opcional) <input name="name" autocomplete="given-name"></label>
+            <label>Correo electrónico <input type="email" name="email" autocomplete="email" required></label>
+            <label class="hs-form__trap" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+            <button type="submit" class="hs-btn" id="hs-submit">Envíame mi vale de US$50</button>
+            <p id="hs-form-note" class="hs-form__note" role="status" hidden></p>
+        </form>
+        <p class="hs-small" id="hs-privacy">Usamos tu correo solo para enviarte tu vale y ayudarte si tienes alguna pregunta sobre él.</p>
+        <div id="hs-thanks" class="hs-thanks" role="status" tabindex="-1" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="22"/><path d="M14 24.5l7 7 13-14"/></svg>
+            <h3>Revisa tu correo.</h3>
+            <p>Tu vale va en camino<span id="hs-thanks-name"></span>. Llega de MiCasaDirect (el correo está en inglés) y trae un código como <span class="gv-code">HOLA-XXXX-XXXX</span>. ¿No llega en unos minutos? Revisa tu carpeta de spam.</p>
+            <p><a href="/es">Empieza a planear tu estancia</a></p>
+        </div>
+    </section>
+
+    <section class="hs-sec">
+        <h2 class="hs-title">Cómo funciona</h2>
+        <ol class="hs-steps">
+            <li><span class="hs-num">1</span><h3>Regístrate</h3><p>Escribe tu correo arriba. Tu código personal llega en minutos.</p></li>
+            <li><span class="hs-num">2</span><h3>Elige tu casa</h3><p>Conoce nuestras 28 casas en Bucerías y elige tus fechas.</p></li>
+            <li><span class="hs-num">3</span><h3>Ahorra US$50 al pagar</h3><p>Escribe tu código al reservar. Los US$50 se descuentan además de cualquier otro ahorro.</p></li>
+        </ol>
+    </section>
+
+    <section class="hs-sec">
+        <h2 class="hs-title">Letra pequeña</h2>
+        <ul class="gv-rules">
+            <li>Usa tu código en cualquier reserva nueva a partir de hoy, para una estancia que empiece a más tardar el 31 de diciembre de 2027. No aplica a reservas ya hechas.</li>
+            <li>Estancia mínima de 2 noches. Un vale por persona, para una reserva. Los vales no se pueden combinar.</li>
+            <li>Se suma al ahorro por reservar directo y a cualquier otra promoción.</li>
+            <li>Los US$50 (dólares estadounidenses) se descuentan del precio de tu estancia antes de impuestos.</li>
+            <li>Una vez usado en una reserva, el vale no es reembolsable, aunque la reserva se cancele.</li>
+            <li>No se puede cambiar por efectivo.</li>
+        </ul>
+    </section>
+</main>
+<script>
+/* GV1: the voucher is issued and emailed by the booking system. Only the known guest-site hosts have a backend; anywhere else, or if the
+   request fails, the visitor is asked to write to us instead, so nobody is left without a voucher. */
+(function () {
+    var BACKENDS = { "micasadirect.com": "https://book.micasadirect.com", "www.micasadirect.com": "https://book.micasadirect.com",
+        "maravilla-booking-ui-git-mcd-catalog-joel-goralskis-projects.vercel.app": "https://maravilla-smoobu-proxy-git-e7-test-joel-goralskis-projects.vercel.app" };
+    var base = Object.prototype.hasOwnProperty.call(BACKENDS, window.location.hostname) ? BACKENDS[window.location.hostname] : null;
+    var form = document.getElementById("hs-form"), note = document.getElementById("hs-form-note"), btn = document.getElementById("hs-submit"), busy = false;
+    var LABEL = "Envíame mi vale de US$50";
+    var say = function (t) { note.textContent = t; note.hidden = false; };
+    function thanks(name) {
+        var box = document.getElementById("hs-thanks"), intro = document.getElementById("hs-join-intro"), first = name.split(/\s+/)[0];
+        document.getElementById("hs-thanks-name").textContent = first ? ", " + first : "";
+        var swap = function () { form.hidden = true; if (intro) intro.hidden = true; document.getElementById("hs-privacy").hidden = true; box.hidden = false;
+            requestAnimationFrame(function () { box.classList.add("is-in"); }); box.focus(); };
+        form.reset(); form.classList.add("is-out");
+        window.setTimeout(swap, window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350);
+    }
+    function fallback() { say("No pudimos enviar tu vale en este momento. Intenta de nuevo en unos minutos o escríbenos a info@micasadirect.com y te lo enviamos."); }
+    form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (busy) return;
+        var f = new FormData(form), g = function (k, max) { return String(f.get(k) || "").trim().slice(0, max); };
+        var v = { name: g("name", 120), email: g("email", 254), website: g("website", 200) };
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return say("Escribe un correo electrónico válido.");
+        if (!base) return fallback();
+        var body = { email: v.email }; if (v.name) body.name = v.name; if (v.website) body.website = v.website;
+        busy = true; btn.disabled = true; btn.textContent = "Enviando…"; note.hidden = true;
+        fetch(base + "/api/gift/signup", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(body) })
+            .then(function (r) {
+                if (r.status === 200) return thanks(v.name);
+                busy = false; btn.disabled = false; btn.textContent = LABEL;
+                if (r.status === 429) return say("Demasiadas solicitudes en este momento. Intenta de nuevo en una hora o escríbenos a info@micasadirect.com.");
+                if (r.status === 400) return say("Revisa tu correo electrónico e intenta de nuevo.");
+                fallback();
+            })
+            .catch(function () { busy = false; btn.disabled = false; btn.textContent = LABEL; fallback(); });
+    });
+})();
+</script>
+</body>
+</html>
