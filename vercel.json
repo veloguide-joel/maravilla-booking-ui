@@ -1,6 +1,30 @@
 {
   "rewrites": [
     {
+      "source": "/es/contact",
+      "destination": "/consumer/pages/es/contact.html"
+    },
+    {
+      "source": "/es/about/why-micasadirect",
+      "destination": "/consumer/pages/es/why-micasadirect.html"
+    },
+    {
+      "source": "/es/about/team",
+      "destination": "/consumer/pages/es/team.html"
+    },
+    {
+      "source": "/es/guides/bucerias",
+      "destination": "/consumer/pages/es/bucerias.html"
+    },
+    {
+      "source": "/es/hosts",
+      "destination": "/consumer/pages/es/hosts.html"
+    },
+    {
+      "source": "/es/gift",
+      "destination": "/consumer/pages/es/gift.html"
+    },
+    {
       "source": "/es",
       "destination": "/consumer/booking-test.html"
     },

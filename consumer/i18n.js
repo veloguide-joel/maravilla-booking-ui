@@ -30,7 +30,9 @@
       nav.appendChild(a);
     }
   });
-  if (!ES) return;
+  // Spanish copies of the static pages (consumer/pages/es/, built by tools/i18n/build-es-pages.py) are already written
+  // in Spanish (<html lang="es">): they only need the switch above.
+  if (!ES || document.documentElement.lang === "es") return;
   document.documentElement.lang = "es";
   document.addEventListener("DOMContentLoaded", function () {
     var url = "https://www.micasadirect.com" + path.replace(/\/$/, "");
@@ -241,13 +243,15 @@
     }
     if (el.tagName === "A") link(el);
   }
-  // internal links: home and home pages have Spanish versions; other pages stay English until they are translated
+  // internal links: pages with a Spanish version point to it; any other page stays English
+  var ES_PAGES = { "/contact": 1, "/about/why-micasadirect": 1, "/about/team": 1, "/guides/bucerias": 1, "/hosts": 1, "/gift": 1 };
   function link(a) {
     var h = a.getAttribute("href");
     if (!h || h.charAt(0) !== "/" || h === "/es" || h.indexOf("/es/") === 0 || h.indexOf("/es?") === 0 || h.indexOf("/es#") === 0 || a.id === "mvLang") return;
     if (h === "/") a.setAttribute("href", "/es");
     else if (h.indexOf("/#") === 0 || h.indexOf("/?") === 0) a.setAttribute("href", "/es" + h.slice(1));
     else if (/^\/property\/\d/.test(h)) a.setAttribute("href", "/es" + h);
+    else if (ES_PAGES[h.split(/[?#]/)[0]]) a.setAttribute("href", "/es" + h);
   }
   function walk(root) {
     if (root.nodeType === 3) { textNode(root); return; }
@@ -261,6 +265,7 @@
     var t = document.title, m;
     if (TITLE[t]) document.title = TITLE[t];
     else if ((m = /^(.+) – Book Direct in Bucerías \| MiCasaDirect$/.exec(t))) document.title = m[1] + " – Reserva directo en Bucerías | MiCasaDirect";
+    else if (/^Loading property… · /.test(t)) document.title = "Cargando propiedad… · MiCasaDirect";
   }
   var busy = false;
   var mo = new MutationObserver(function (list) {
