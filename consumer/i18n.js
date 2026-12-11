@@ -144,10 +144,23 @@
     "Pool": "Alberca", "Private entrance": "Entrada privada", "Private pool": "Alberca privada", "Refrigerator": "Refrigerador", "Room darkening shades": "Cortinas blackout",
     "Single level home": "Casa de un solo nivel", "Stove": "Estufa", "Street parking": "Estacionamiento en la calle", "Suitable for children": "Apto para niños",
     "Suitable for infants": "Apto para bebés", "Swimming pool": "Alberca", "TV": "TV", "Toaster": "Tostador", "Towels": "Toallas", "Washing Machine": "Lavadora",
-    "Wine glasses": "Copas de vino", "Wireless": "WiFi"
+    "Wine glasses": "Copas de vino", "Wireless": "WiFi",
+    // host card and price notes
+    "13 years living in our sweet, magical town: Bucerías, Nayarit. Semi-retired and love to travel whenever we can!": "13 años viviendo en nuestro dulce y mágico pueblo: Bucerías, Nayarit. Semirretirados y nos encanta viajar siempre que podemos.",
+    "Estimated direct-booking total. Final price confirmed at checkout. Quote only. Prices are calculated by the property management system; no inventory is held until a reservation is confirmed.": "Total estimado por reservar directo. El precio final se confirma al pagar. Solo es una cotización: las fechas no se apartan hasta que se confirma la reserva.",
+    "Bucerías, Nayarit, Mexico": "Bucerías, Nayarit, México"
   };
+  var MONTHS = { January: "enero", February: "febrero", March: "marzo", April: "abril", May: "mayo", June: "junio", July: "julio", August: "agosto", September: "septiembre", October: "octubre", November: "noviembre", December: "diciembre" };
+  var month = function (m) { return MONTHS[m] || m; };
   // ---- patterns (whole trimmed text); $1… are the captured parts ----
   var R = [
+    [/^Save (\d+%) vs Airbnb$/, "Ahorra $1 vs Airbnb"],
+    [/^(Studio|(\d+) BR) • ([\d.]+) Bath • (.+)$/, function (m, a, br, b, c) { return (br ? br + (br === "1" ? " rec." : " rec.") : "Estudio") + " • " + b + (b === "1" ? " baño" : " baños") + " • " + c; }],
+    [/^★ ([\d.]+) on Airbnb$/, "★ $1 en Airbnb"], [/^★ New on Airbnb$/, "★ Nuevo en Airbnb"],
+    [/^Show all photos \((\d+)\)$/, "Ver todas las fotos ($1)"],
+    [/^Guest rating ([\d.]+) out of 5 on Airbnb, as of (\w+) (\d{4})\.$/, function (m, r, mo, y) { return "Calificación de huéspedes " + r + " de 5 en Airbnb, a " + month(mo) + " de " + y + "."; }],
+    [/^Reviews, rating, years hosting, Superhost status and response times are from (.+)'s host profile on Airbnb, as of (\w+) (\d{4})\.$/, function (m, n, mo, y) { return "Las reseñas, la calificación, los años como anfitriona, el estatus de Superanfitriona y los tiempos de respuesta vienen del perfil de " + n + " en Airbnb, a " + month(mo) + " de " + y + "."; }],
+    [/^(.+) · Response rate (.+) · Usually responds within an hour$/, "$1 · Tasa de respuesta $2 · Suele responder en menos de una hora"],
     [/^Sleeps (\d+)$/, "Hasta $1 huéspedes"],
     [/^(\d+) bedrooms?$/, function (m, n) { return n + (n === "1" ? " recámara" : " recámaras"); }],
     [/^(\d+) beds?$/, function (m, n) { return n + (n === "1" ? " cama" : " camas"); }],
@@ -177,11 +190,12 @@
   ];
   var missing = window.__mvMissing = new Set();
   var SKIP = "script,style,noscript,code,[translate=no],.notranslate,.mv-brand,.mv-review__quote,blockquote";
+  function fix(t) { return t.replace(/\b1 night\b/g, "1 noche").replace(/\b(\d+) nights\b/g, "$1 noches"); }
   function tr(text) {
     var k = text.replace(/\s+/g, " ").trim();
     if (!k || !/[A-Za-z]{2}/.test(k)) return null;
     if (Object.prototype.hasOwnProperty.call(D, k)) return text.replace(text.trim(), D[k]);
-    for (var i = 0; i < R.length; i++) if (R[i][0].test(k)) return text.replace(text.trim(), k.replace(R[i][0], R[i][1]));
+    for (var i = 0; i < R.length; i++) if (R[i][0].test(k)) return text.replace(text.trim(), fix(k.replace(R[i][0], R[i][1])));
     return undefined;
   }
   function skip(el) { return !el || (el.closest && el.closest(SKIP)); }
