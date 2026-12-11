@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { extract } from "../lib/page-source.mjs";
 
-const { toProperty, esc } = extract(["esc", "httpsUrl", "posInt", "MAX_GALLERY_IMAGES", "galleryUrls", "hhmm", "MAX_AMENITIES", "AMENITY_HOLD", "cleanAmenities", "toProperty"]);
+const { toProperty, esc } = extract(["esc", "httpsUrl", "posInt", "MAX_GALLERY_IMAGES", "galleryUrls", "hhmm", "MAX_AMENITIES", "AMENITY_HOLD", "cleanAmenities", "publicArea", "toProperty"]);
 
 test("toProperty keeps only validated public fields and never invents", () => {
   const good = toProperty({ id: 603564, slug: "hostaway-603564", name: "Hacienda 5 De Mayo", sleeps: 2, tagline: "1 BR • 1 Bath • Bucerías", summary: "Nice", img: "https://x/y.jpg", currency: "MXN", url: null, images: [{ url: "https://x/y.jpg" }], bedrooms: 1 });
-  assert.deepEqual(Object.keys(good), ["id", "slug", "source", "name", "sleeps", "tagline", "summary", "description", "img", "images", "currency", "url", "bedrooms", "bathrooms", "city", "beds", "amenities", "checkInFrom", "checkOutBy"]); // UX1 added the three facts the feed already sends; UX2b added images; UX2c the four information fields
+  assert.deepEqual(Object.keys(good), ["id", "slug", "source", "name", "sleeps", "tagline", "summary", "description", "img", "images", "currency", "url", "bedrooms", "bathrooms", "city", "beds", "amenities", "checkInFrom", "checkOutBy", "area"]); // MAP1 added area; UX1 added the three facts the feed already sends; UX2b added images; UX2c the four information fields
   assert.deepEqual([good.bedrooms, good.bathrooms, good.city], [1, null, null]);
   assert.deepEqual((({ bedrooms, bathrooms, city }) => [bedrooms, bathrooms, city])(toProperty({ id: 1, name: "x", sleeps: 2, bedrooms: 0, bathrooms: 1.5, city: " Bucerías " })), [0, 1.5, "Bucerías"]);
   assert.deepEqual((({ bedrooms, bathrooms, city }) => [bedrooms, bathrooms, city])(toProperty({ id: 1, name: "x", sleeps: 2, bedrooms: -1, bathrooms: "1", city: 42 })), [null, null, null]);
@@ -50,3 +50,10 @@ test("UX2c information fields: validated, never defaulted, never inferred", () =
   assert.equal(P({ amenities: Array.from({ length: 80 }, (_, i) => `Item ${i}`) }).amenities.length, 60);
 });
 test("esc escapes HTML", () => { assert.equal(esc(`<b>"R&D"</b>`), "&lt;b&gt;&quot;R&amp;D&quot;&lt;/b&gt;"); });
+
+test("MAP1 area: only a well-formed circle inside the bay passes, never invented", () => {
+  const P = (area) => toProperty({ id: 1, name: "x", sleeps: 2, area }).area;
+  assert.deepEqual(P({ lat: 20.7525, lng: -105.3325, radiusM: 450 }), { lat: 20.7525, lng: -105.3325, radiusM: 450 });
+  for (const bad of [undefined, null, "x", {}, { lat: "20.75", lng: -105.33, radiusM: 450 }, { lat: 40.7, lng: -74, radiusM: 450 }, { lat: 20.75, lng: -105.33, radiusM: 5 }, { lat: 20.75, lng: -105.33, radiusM: NaN }])
+    assert.equal(P(bad), null);
+});
