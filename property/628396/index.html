@@ -3528,7 +3528,7 @@
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
             }).addTo(map);
             const centre = L.latLng(area.lat, area.lng);
-            map.fitBounds(centre.toBounds(area.radiusM * 2), { padding: [40, 40], maxZoom: 15 }); // a circle's own getBounds needs a view first
+            map.fitBounds(centre.toBounds(area.radiusM * 2), { padding: [60, 60], maxZoom: 16 }); // a circle's own getBounds needs a view first
             L.circle(centre, { radius: area.radiusM, color: "#e0565b", weight: 2, fillColor: "#e0565b", fillOpacity: 0.18 }).addTo(map);
         }).catch(() => { box.classList.add("mv-where__map--failed"); box.textContent = "The map could not be loaded."; });
     }
