@@ -31,8 +31,8 @@
     }
   });
   // Spanish copies of the static pages (consumer/pages/es/, built by tools/i18n/build-es-pages.py) are already written
-  // in Spanish (<html lang="es">): they only need the switch above.
-  if (!ES || document.documentElement.lang === "es") return;
+  // in Spanish (<html lang="es" data-mv-es-static>): they only need the switch above.
+  if (!ES || document.documentElement.hasAttribute("data-mv-es-static")) return;
   document.documentElement.lang = "es";
   document.addEventListener("DOMContentLoaded", function () {
     var url = "https://www.micasadirect.com" + path.replace(/\/$/, "");

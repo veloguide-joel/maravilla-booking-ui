@@ -1469,6 +1469,7 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(stay.from) || !/^\d{4}-\d{2}-\d{2}$/.test(stay.to) || !(stay.to > stay.from)) return null;
         const q = new URLSearchParams({ listing: String(id), from: stay.from, to: stay.to, guests: String(guests) });
         if (typeof stay.name === "string" && /^[^\u0000-\u001f\u007f<>]{1,80}$/.test(stay.name.trim())) q.set("name", stay.name.trim());
+        q.set("lang", typeof LANG_PREFIX !== "undefined" && LANG_PREFIX === "/es" ? "es" : "en");   // ES3: checkout in the page's language
         return `${base}/checkout.html?${q.toString()}`;
     }
     const CHECKOUT_BASE = resolveCheckoutBase(window.location.hostname);
@@ -3204,7 +3205,7 @@
         };
         // SPLIT2: one checkout for the pair (split.html on the booking system): both homes priced, one form, both held while paying
         const bothHref = (pr) => CHECKOUT_BASE && pr.first.to === pr.second.from
-            ? `${CHECKOUT_BASE}/split.html?${new URLSearchParams({ a: String(pr.first.listingId), b: String(pr.second.listingId), from: pr.first.from, mid: pr.first.to, to: pr.second.to, guests: String(guests) }).toString()}` : null;
+            ? `${CHECKOUT_BASE}/split.html?${new URLSearchParams({ a: String(pr.first.listingId), b: String(pr.second.listingId), from: pr.first.from, mid: pr.first.to, to: pr.second.to, guests: String(guests), lang: LANG_PREFIX === "/es" ? "es" : "en" }).toString()}` : null;
         const splitKey = `${checkIn}|${checkOut}|${guests}`;
         $split.innerHTML = `<h2>Split your stay</h2>
             <p>No single home is free for all ${data.nights} nights, but these pairs are: stay in one home, then move to another. Book both homes in one go: one form, both homes held for you while you pay. Each home is its own booking, with its own cleaning fee and terms.</p>
