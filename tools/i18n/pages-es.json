@@ -14,7 +14,9 @@
   "aria-label=\"Main\"": "aria-label=\"Principal\"",
   "MiCasaDirect · Bucerías, Nayarit, Mexico · <a href=\"/contact\">Contact us</a> · <a href=\"/\">See available stays</a>": "MiCasaDirect · Bucerías, Nayarit, México · <a href=\"/contact\">Contáctanos</a> · <a href=\"/\">Ver estancias disponibles</a>",
   "content=\"MiCasaDirect: book your Bucerías stay direct and save up to 20% vs Airbnb\"": "content=\"MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb\"",
-  "href=\"/manage\"": "href=\"/manage?lang=es\""
+  "href=\"/manage\"": "href=\"/manage?lang=es\"",
+  "consumer/img/share-1200x630.jpg": "consumer/img/share-es-1200x630.jpg",
+  "content=\"MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb\"": "content=\"MiCasaDirect: reserva directo tu estancia en Bucerías y ahorra hasta 20% vs Airbnb\""
  },
  "pages": {
   "contact": {
