@@ -1490,7 +1490,7 @@
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const httpsUrl = (v) => (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : null);
     const posInt = (v) => (Number.isInteger(v) && v > 0 ? v : null);
-    const MAX_GALLERY_IMAGES = 12; // the public feed sends at most 12 (lib/listing-public.js MAX_PUBLIC_IMAGES)
+    const MAX_GALLERY_IMAGES = 60; // the public feed sends at most 60 (lib/listing-public.js MAX_PUBLIC_IMAGES)
     /** UX2b: ordered, de-duplicated https photo URLs. The card image (`img`) leads so the gallery opens on the photo
      *  the guest clicked; then `images[].url` in feed order. Malformed entries are dropped, never repaired. Captions
      *  are not used (none are published today and none have been reviewed for public display). */
