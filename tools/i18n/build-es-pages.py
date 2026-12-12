@@ -24,7 +24,7 @@ for name, spec in PAGES.items():
     if 'hreflang="es"' not in en:
         en = en.replace('    <link rel="stylesheet" href="/consumer/site.css">\n', '    <link rel="stylesheet" href="/consumer/site.css">\n' + alt(en_path) + '    <script src="/consumer/i18n.js"></script>\n', 1)
         open(src, 'w', encoding='utf-8').write(en)
-    es = en.replace('<html lang="en">', '<html lang="es">', 1)
+    es = en.replace('<html lang="en">', '<html lang="es" data-mv-es-static>', 1)
     for a, b in spec['text'].items():
         if a not in es: bad.append(f'{name}: not found: {a[:70]}'); continue
         es = es.replace(a, b)
