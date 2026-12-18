@@ -202,7 +202,10 @@ const homeHead = `    <title>${homeTitle}</title>
     <meta property="og:title" content="${homeTitle}">
     <meta property="og:description" content="${homeDesc}">
     <meta property="og:url" content="${SITE}/es">
-    <meta property="og:image" content="${SITE}/consumer/img/share-1200x630.jpg">
+    <meta property="og:image" content="${SITE}/consumer/img/share-es-1200x630.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="MiCasaDirect: reserva tu estancia en Bucerías directo y ahorra hasta 20% vs Airbnb">
     <meta name="twitter:card" content="summary_large_image">
 `;
 const home = esLang(template.replace(DROP, "")).replace(/(<meta name="viewport"[^>]*>\n)/, `$1${homeHead}`);

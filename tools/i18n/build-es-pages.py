@@ -9,7 +9,8 @@ T = json.load(open(os.path.join(ROOT, 'tools/i18n/pages-es.json'), encoding='utf
 PAGES = T['pages']
 COMMON = T['common']
 ROUTES = {'/': '/es', '/#book': '/es#book', '/contact': '/es/contact', '/about/why-micasadirect': '/es/about/why-micasadirect',
-          '/about/team': '/es/about/team', '/guides/bucerias': '/es/guides/bucerias', '/hosts': '/es/hosts', '/gift': '/es/gift'}
+          '/about/team': '/es/about/team', '/guides/bucerias': '/es/guides/bucerias', '/hosts': '/es/hosts', '/gift': '/es/gift',
+          '/owners/property-care': '/es/owners/property-care', '/owners/property-care#inspection': '/es/owners/property-care#inspection'}
 def alt(en_path):
     es_path = ROUTES[en_path] if en_path in ROUTES else '/es' + en_path
     return (f'    <link rel="alternate" hreflang="en" href="{SITE}{en_path}">\n'

@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/owners/property-care",
+      "destination": "/consumer/pages/property-care.html"
+    },
+    {
+      "source": "/es/owners/property-care",
+      "destination": "/consumer/pages/es/property-care.html"
+    },
+    {
       "source": "/es/contact",
       "destination": "/consumer/pages/es/contact.html"
     },
