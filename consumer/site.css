@@ -69,6 +69,10 @@ body.mv-page{ margin:0; background:#fff; color:#1b1b1b; font-family: "Montserrat
 .mv-nav > a.mv-nav__host{ margin-left:8px; padding:7px 14px; border:1.5px solid #12365E; border-radius:999px; color:#12365E; font-weight:600; }
 .mv-nav > a.mv-nav__host:hover{ background:#12365E; color:#fff; }
 @media (max-width: 640px){ .mv-nav > a.mv-nav__host{ margin-left:0; } }
+/* "For Owners" menu: the same pill look the "List your property" button had */
+.mv-nav__owners > summary{ margin-left:8px; padding:7px 14px; border:1.5px solid #12365E; border-radius:999px; color:#12365E; font-weight:600; }
+.mv-nav__owners[open] > summary, .mv-nav__owners > summary:hover{ background:#12365E; color:#fff; }
+@media (max-width: 640px){ .mv-nav__owners > summary{ margin-left:0; } }
 /* Guide pages (GD2): contents, figures, tables */
 .mv-guide h3{ font-family:"Playfair Display", Georgia, serif; color:#12365E; font-size:1.05rem; margin:20px 0 8px; }
 .mv-guide h2{ scroll-margin-top:16px; }
