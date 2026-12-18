@@ -1,0 +1,27 @@
+/* CARE1: the CasaSure property-care page. Builds on hosts.css (same brand blocks); only what that page lacks is here. */
+.cs .cs-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:0; }
+.cs-btn-line{ display:inline-block; padding:13px 22px; border-radius:10px; border:1.5px solid #12365E; color:#12365E; font-weight:600; text-decoration:none; }
+.cs-btn-line:hover{ background:#12365E; color:#fff; }
+.cs-photo{ aspect-ratio:4 / 3; border-radius:18px; background:#DCEBF5; display:flex; align-items:center; justify-content:center; color:#12365E; font-size:.95rem; text-align:center; padding:20px; }
+.cs-photo--logo{ background:#263A52; padding:8%; }
+.cs-photo--logo img{ width:100%; height:auto; display:block; }
+.cs-cards{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; }
+.cs-cards li{ background:#F5FAFD; border-radius:16px; padding:22px; }
+.cs-cards svg{ width:30px; height:30px; fill:none; stroke:#0A78A6; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.cs-cards h3{ font-size:1.15rem; margin:10px 0 6px; } .cs-cards p{ margin:0; }
+.cs-also{ display:grid; grid-template-columns:1fr 1.6fr; gap:32px; align-items:start; margin-top:48px; padding-top:40px; border-top:1px solid #DCEBF5; }
+.cs-also h2{ font-size:clamp(1.5rem, 3vw, 1.9rem); line-height:1.15; margin:0 0 10px; }
+.cs-also a{ color:#0A78A6; font-weight:600; }
+.cs-also__cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+.cs-also__cards > div{ border:1px solid #CFE3F0; border-radius:16px; padding:20px; }
+.cs-also__cards h3{ font-size:1.1rem; margin:0 0 6px; } .cs-also__cards p{ margin:0; }
+.cs-form textarea, .hs-form textarea{ padding:12px; border-radius:8px; border:1px solid #C9D8E4; font:inherit; background:#fff; color:#1b1b1b; resize:vertical; }
+.cs-checks{ border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; }
+.cs-checks legend{ color:#fff; font-size:.92rem; font-weight:500; margin-bottom:8px; padding:0; }
+.hs-form .cs-checks label, .hs-form .cs-consent{ display:flex; gap:10px; align-items:flex-start; font-weight:400; }
+.hs-form .cs-checks input, .hs-form .cs-consent input{ width:20px; height:20px; margin:1px 0 0; padding:0; flex:none; accent-color:#1EA7DD; }
+.hs p.cs-partner{ max-width:760px; margin:28px auto 0; text-align:center; font-size:.9rem; color:#4A6683; }
+@media (max-width: 860px){
+    .cs-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .cs-also, .cs-also__cards, .cs-checks{ grid-template-columns:minmax(0, 1fr); }
+}
+@media (max-width: 520px){ .cs-cards{ grid-template-columns:minmax(0, 1fr); } }

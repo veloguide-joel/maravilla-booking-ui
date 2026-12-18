@@ -45,7 +45,7 @@
     // header, menu, footer
     "Book": "Reserva", "Stays": "estancias", "Local Guides": "Guías locales", "Bucerías Guide": "Guía de Bucerías", "About Us": "Nosotros",
     "Why MiCasaDirect": "Por qué MiCasaDirect", "Meet the Team": "Conoce al equipo", "Manage booking": "Mi reserva", "Contact Us": "Contacto",
-    "List your property": "Anuncia tu propiedad", "Main": "Principal", "MiCasaDirect by maraVilla Nayarit, home": "MiCasaDirect de maraVilla Nayarit, inicio",
+    "List your property": "Anuncia tu propiedad", "For Owners": "Para propietarios", "Property care (CasaSure)": "Cuidado de propiedades (CasaSure)", "Home inspection": "Inspección de vivienda", "Main": "Principal", "MiCasaDirect by maraVilla Nayarit, home": "MiCasaDirect de maraVilla Nayarit, inicio",
     "by": "de",
     // hero, benefits, intro
     "Book your Bucerías stay directly with the owners": "Reserva tu estancia en Bucerías directamente con los dueños",
@@ -244,7 +244,7 @@
     if (el.tagName === "A") link(el);
   }
   // internal links: pages with a Spanish version point to it; any other page stays English
-  var ES_PAGES = { "/contact": 1, "/about/why-micasadirect": 1, "/about/team": 1, "/guides/bucerias": 1, "/hosts": 1, "/gift": 1 };
+  var ES_PAGES = { "/contact": 1, "/about/why-micasadirect": 1, "/about/team": 1, "/guides/bucerias": 1, "/hosts": 1, "/gift": 1, "/owners/property-care": 1 };
   function link(a) {
     var h = a.getAttribute("href");
     if (!h || h.charAt(0) !== "/" || h === "/es" || h.indexOf("/es/") === 0 || h.indexOf("/es?") === 0 || h.indexOf("/es#") === 0 || a.id === "mvLang") return;
