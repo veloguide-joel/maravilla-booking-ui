@@ -3,6 +3,8 @@
 .cs-btn-line{ display:inline-block; padding:13px 22px; border-radius:10px; border:1.5px solid #12365E; color:#12365E; font-weight:600; text-decoration:none; }
 .cs-btn-line:hover{ background:#12365E; color:#fff; }
 .cs-photo{ aspect-ratio:4 / 3; border-radius:18px; background:#DCEBF5; display:flex; align-items:center; justify-content:center; color:#12365E; font-size:.95rem; text-align:center; padding:20px; }
+.cs-photo--logo{ background:#263A52; padding:8%; }
+.cs-photo--logo img{ width:100%; height:auto; display:block; }
 .cs-cards{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:18px; }
 .cs-cards li{ background:#F5FAFD; border-radius:16px; padding:22px; }
 .cs-cards svg{ width:30px; height:30px; fill:none; stroke:#0A78A6; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
