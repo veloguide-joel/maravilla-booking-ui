@@ -131,7 +131,7 @@
     "MiCasaDirect does not charge a commission on your bookings. Keep Airbnb and add a direct way to book.": "MiCasaDirect no cobra comisión por tus reservas. Conserva Airbnb y agrega una forma directa de reservar.",
     "Zero booking commissions.": "Cero comisiones por reserva.", "See how it works": "Ve cómo funciona",
     // split stays
-    "Split your stay": "Divide tu estancia", "Book both homes →": "Reservar ambas casas →", "See this home": "Ver esta casa",
+    "Split your stay": "Divide tu estancia", "Stay together": "Hospédense juntos", "Looking for homes in the same building that are free for your dates…": "Buscando casas en el mismo edificio que estén libres en tus fechas…", "Book all three homes →": "Reservar las tres casas →", "Together:": "Juntas:", "· cleaning and taxes included": "· limpieza e impuestos incluidos", "Book both homes →": "Reservar ambas casas →", "See this home": "Ver esta casa",
     // amenities (Hostaway labels)
     "Air conditioning": "Aire acondicionado", "Baking sheet": "Charola para hornear", "Balcony": "Balcón", "Barbeque utensils": "Utensilios para asador",
     "Beach": "Playa", "Beach essentials": "Artículos de playa", "Blender": "Licuadora", "Board games": "Juegos de mesa", "Body soap": "Jabón corporal",
@@ -194,6 +194,11 @@
     [/^Estimated direct total · (.+)$/, "Total directo estimado · $1"], [/^Airbnb price · (.+)$/, "Precio en Airbnb · $1"],
     [/^This property sleeps up to (\d+) guests?\. Choose fewer guests above\.$/, "Esta propiedad es para máximo $1 huéspedes. Elige menos huéspedes arriba."],
     [/^Together: (.+)$/, "Juntas: $1"],
+    [/^No single home sleeps all (\d+) of you for these dates, but these homes are in the same building and free for all (\d+) nights\. Book them together in one go: one form, every home held for you while you pay\. Each home is its own booking with its own terms\.$/, "Ninguna casa sola es para los $1 en estas fechas, pero estas casas están en el mismo edificio y libres las $2 noches. Resérvalas juntas de una vez: un solo formulario y todas las casas quedan apartadas mientras pagas. Cada casa es una reserva aparte con sus propias condiciones."],
+    [/^· (\d+) homes · sleeps (\d+)$/, "· $1 casas · para $2 huéspedes"],
+    [/^Sleeps (\d+) · (\d+) guests?$/, function (m, a, b) { return "Hasta " + a + " huéspedes · " + b + (b === "1" ? " huésped" : " huéspedes"); }],
+    [/^No single home sleeps (\d+)\. Looking for homes you can book together…$/, "Ninguna casa sola es para $1 huéspedes. Buscando casas que puedas reservar juntas…"],
+    [/^No single home sleeps (\d+), but you can book homes together below\.$/, "Ninguna casa sola es para $1 huéspedes, pero abajo puedes reservar casas juntas."],
     [/^Saved \((\d+)\)$/, "Guardadas ($1)"]
   ];
   var missing = window.__mvMissing = new Set();
