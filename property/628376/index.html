@@ -1071,8 +1071,11 @@
     .mv-quote__save{ color: #0f7a3d; font-weight: 700; opacity: 1; }
     .mv-quote__esttotal{ font-weight: 700; opacity: 1; }
     .mv-card__meta .mv-card__direct{ display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 2px; }
-    .mv-card__directprice{ font-weight: 800; color: #111; }
-    .mv-card__directsave{ font-size: 12px; color: #0f7a3d; font-weight: 600; }
+    .mv-card__directref{ font-size: 13px; color: #666; }
+    .mv-card__directref s{ text-decoration-thickness: 1.5px; }
+    .mv-card__directprice{ font-weight: 800; color: #111; font-size: 17px; }
+    .mv-card__directsave{ font-size: 12px; color: #0b5e30; font-weight: 600; background: #e3f4ea; border-radius: 6px; padding: 2px 8px; }
+    .mv-card__directnote{ font-size: 11px; color: #666; }
     /* N2: property-modal selection — check-in filled, check-out outlined, occupied nights tinted (search picker styles untouched) */
     .mv-cal__day--hostaway.is-inrange{ background: #CFE8F5; border-color: #CFE8F5; }
     .mv-cal__day--hostaway.is-start{ background: #0A78A6; border-color: #0A78A6; color: #fff; font-weight: 700; }
@@ -2271,12 +2274,16 @@
                 subtitle.textContent = "";
                 subtitle.classList.add("mv-card__direct");
                 const main = document.createElement("strong"); main.className = "mv-card__directprice"; const tx = wholeTotal(d) ? withTax(d) : null; main.textContent = tx ? `${fmtMoney(tx.directTotal, d.currency)} direct total` : d.reference ? `${fmtMoney(d.directAccommodation, d.currency)} direct price` : `${fmtMoney(d.estimatedTotal, d.currency)} est. direct total`;
-                const save = document.createElement("span"); save.className = "mv-card__directsave"; save.textContent = tx
-                    ? `Save ${fmtMoney(tx.saving, d.currency)} (${directPctLabel(d.rateBps)}) · Airbnb ${fmtMoney(tx.refTotal, d.currency)} · cleaning and taxes included`
-                    : d.reference
-                    ? `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · Airbnb ${fmtMoney(d.accommodation, d.currency)}${d.fees > 0 ? ` · + ${fmtMoney(d.fees, d.currency)} cleaning` : ""}`
-                    : `Save ${fmtMoney(d.discount, d.currency)} (${directPctLabel(d.rateBps)}) · standard ${fmtMoney(d.standardTotal, d.currency)}`;
-                subtitle.append(main, save);
+                // STRIKE1: the Airbnb (or standard) price is shown crossed out above our price, so it reads as "what you'd pay elsewhere".
+                const refAmt = tx ? tx.refTotal : d.reference ? d.accommodation : d.standardTotal;
+                const ref = document.createElement("span"); ref.className = "mv-card__directref";
+                const refS = document.createElement("s"); refS.textContent = fmtMoney(refAmt, d.currency);
+                ref.append(document.createTextNode(d.reference ? "Airbnb " : "Standard "), refS);
+                const save = document.createElement("span"); save.className = "mv-card__directsave";
+                save.textContent = `You save ${fmtMoney(tx ? tx.saving : d.discount, d.currency)} (${directPctLabel(d.rateBps)})`;
+                const noteTxt = tx ? "Cleaning and taxes included" : d.reference && d.fees > 0 ? `+ ${fmtMoney(d.fees, d.currency)} cleaning` : "";
+                subtitle.append(ref, main, save);
+                if (noteTxt) { const note = document.createElement("span"); note.className = "mv-card__directnote"; note.textContent = noteTxt; subtitle.append(note); }
             } else if (subtitle) {
                 subtitle.classList.remove("mv-card__direct");
                 subtitle.textContent = `from ${fmtMoney(result.nightlyAverage, result.currency)}/night · ${fmtMoney(result.total, result.currency)} total`;
