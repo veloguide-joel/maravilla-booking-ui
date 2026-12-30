@@ -3189,7 +3189,9 @@
     }, true);
     // ---- COMBO1 (owner decision 2026-12-30): stay together — two or three homes in ONE building, the same dates, the group shared ----
     // Each home is its own booking (own price, own terms); one checkout books them all (split.html ?homes=…).
-    const COMBO_BUILDINGS = ["Casa Victoria", "Casa Phemilia", "Casita Adelaide", "Cuatro Estaciones", "Hacienda 5 de Mayo"];
+    const COMBO_BUILDINGS = ["Casa Victoria", "Casa Phemilia", "Casita Adelaide", "Cuatro Estaciones", "Hacienda 5 de Mayo", "Vista Victoria"];
+    // Listings that are the same apartment set up different ways (Vista Victoria Unit #201: 2 bedroom / 1 bedroom / studio) never go in one group.
+    const comboUnit = (p) => { const m = /\bUnit #?([A-Za-z0-9]+)/.exec(p.name); return m ? m[1] : null; };
     var comboSeq = 0;
     function clearCombos() { comboSeq++; const el = document.getElementById("mvCombo"); if (el) { el.hidden = true; el.innerHTML = ""; } }
     const comboBuilding = (p) => COMBO_BUILDINGS.find((b) => p.name.startsWith(b)) || null;
@@ -3216,6 +3218,8 @@
             for (const set of sets) {
                 const cap = set.reduce((n, h) => n + h.sleeps, 0);
                 if (cap < guests || set.some((h) => cap - h.sleeps >= guests)) continue;   // too small, or one home is not needed
+                const units = set.map(comboUnit).filter(Boolean);
+                if (new Set(units).size !== units.length) continue;   // the same apartment twice
                 out.push({ building: b, homes: set, cap });
             }
         }
